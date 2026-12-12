@@ -3,6 +3,8 @@ import PlaceholderPage from "@/components/ui/PlaceholderPage";
 import ServiceDetailPage from "@/components/ServiceDetailPage";
 import { services } from "@/data/services";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
 }

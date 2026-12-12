@@ -2,12 +2,21 @@
 
 import { services } from "@/data/services";
 import Link from "next/link";
-import BookingScheduler from "@/components/BookingScheduler";
-import { useState, type FormEvent } from "react";
+import { BOOKING_URL } from "@/data/site";
+import { submitForm } from "@/lib/submit-form";
+import { Suspense, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 
-
+// useSearchParams needs a Suspense boundary for the static export to build.
 export default function ContactPage() {
+  return (
+    <Suspense fallback={null}>
+      <ContactContent />
+    </Suspense>
+  );
+}
+
+function ContactContent() {
   const searchParams = useSearchParams();
   const isQuoteRequest = searchParams.get("quote") === "true";
   const businessType = searchParams.get("businessType");
@@ -24,12 +33,23 @@ export default function ContactPage() {
           : null;
 
   const [formStatus, setFormStatus] = useState("");
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const [sending, setSending] = useState(false);
 
-    setFormStatus(
-      "The form is complete, but online sending is not available yet. Please contact us by phone or email."
-    );
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setSending(true);
+    setFormStatus("");
+    const result = await submitForm(form);
+    setSending(false);
+    if (result.ok) {
+      form.reset();
+      setFormStatus(
+        "Thank you. Your message has been sent and we will reply within one working day."
+      );
+    } else {
+      setFormStatus(result.message);
+    }
   }
 
   return (
@@ -50,8 +70,25 @@ export default function ContactPage() {
         <div className="mt-10 grid grid-cols-1 gap-10 lg:mt-12 lg:grid-cols-2 lg:gap-14">
           <form
             aria-label="Contact form"
+            onSubmit={handleSubmit}
             className="rounded-2xl border border-gray-300 bg-white p-6 sm:p-8"
           >
+            <input
+              type="hidden"
+              name="formType"
+              value={isQuoteRequest ? "quote" : "contact"}
+            />
+            {isQuoteRequest && (
+              <>
+                <input type="hidden" name="businessType" value={businessTypeLabel ?? ""} />
+                <input type="hidden" name="monthlyTotal" value={monthlyTotal ?? ""} />
+                <input type="hidden" name="isVatRegistered" value={isVatRegistered ? "Yes" : "No"} />
+              </>
+            )}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+              <label htmlFor="contact-website">Leave this field empty</label>
+              <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
             {isQuoteRequest && businessTypeLabel && (
               <p className="mb-6 rounded-xl border border-[var(--line)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--ink)]">
                 Business type: <strong>{businessTypeLabel}</strong>
@@ -233,18 +270,13 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <p className="mt-6 text-sm leading-relaxed text-gray-600">
-              Clicking Send message opens your email app. Form details are
-              not included automatically. You will need to write and send
-              your message there.
-            </p>
-
-            <a
-              href="mailto:info@caerphillyaccounting.co.uk"
-              className="mt-4 inline-block rounded bg-[var(--ink)] px-7 py-4 text-sm font-semibold uppercase tracking-widest text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c79529]"
+            <button
+              type="submit"
+              disabled={sending}
+              className="mt-6 inline-block rounded bg-[var(--ink)] px-7 py-4 text-sm font-semibold uppercase tracking-widest text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c79529] disabled:opacity-60"
             >
-              Send message
-            </a>
+              {sending ? "Sending..." : "Send message"}
+            </button>
 
             <p
               role="status"
@@ -256,13 +288,34 @@ export default function ContactPage() {
           </form>
 
           
-<section aria-label="Book a call" className="space-y-8">
+<section aria-label="Other ways to reach us" className="space-y-4">
+  {BOOKING_URL && (
+    <div>
+      <h2 className="text-lg font-semibold text-[var(--ink)]">
+        Book a call
+      </h2>
+      <a
+        href={BOOKING_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 inline-block rounded border-2 border-[var(--ink)] px-7 py-4 text-sm font-semibold uppercase tracking-widest text-[var(--ink)] hover:bg-[var(--ink)] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c79529]"
+      >
+        Choose a time
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    </div>
+  )}
   <div>
     <h2 className="text-lg font-semibold text-[var(--ink)]">
-      Book a call
+      Prefer to call?
     </h2>
-
-    <BookingScheduler />
+    <p className="mt-2 leading-relaxed text-gray-600">
+      Phone{" "}
+      <a href="tel:+447494336569" className="text-[#188795] underline underline-offset-4">
+        +44 7494 336 569
+      </a>
+      . Opening hours are 9:00 to 17:00.
+    </p>
   </div>
 </section>
 

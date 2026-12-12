@@ -126,10 +126,6 @@ export default function WhyChooseUsSection() {
                             </tbody>
                         </table>
                     </div>
-
-                    <p className="mt-2.5 text-xs leading-5 text-[var(--footer-text)]">
-                        Verify dates on gov.uk before launch
-                    </p>
                 </div>
             </div>
         </section>

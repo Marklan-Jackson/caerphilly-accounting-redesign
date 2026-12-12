@@ -3,12 +3,13 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import QuoteRequestForm from "./QuoteRequestForm";
+import { fees, vatPerMonth } from "@/data/fees";
 
 
 const businessTypes = [
-    { id: "sole-trader", label: "Sole trader", baseFee: 60 },
-    { id: "partnership", label: "Partnership", baseFee: 90 },
-    { id: "limited-company", label: "Limited company", baseFee: 120 },
+    { id: "sole-trader", label: "Sole trader", baseFee: fees.baseFee["sole-trader"] },
+    { id: "partnership", label: "Partnership", baseFee: fees.baseFee.partnership },
+    { id: "limited-company", label: "Limited company", baseFee: fees.baseFee["limited-company"] },
 ] as const;
 
 type BusinessType = (typeof businessTypes)[number]["id"];
@@ -49,19 +50,20 @@ export default function FeeEstimator({
         (business) => business.id === businessType,
     )!;
 
-    const vatFee = isVatRegistered ? 50 : 0;
-    const payrollFee = employees * 8;
+    const vatFee = isVatRegistered ? vatPerMonth : 0;
+    const payrollFee = employees * fees.payrollPerEmployee;
 
     const showMtd =
-        businessType === "sole-trader" && Number(turnover) > 50_000;
+        businessType === "sole-trader" &&
+        Number(turnover) > fees.mtdTurnoverThreshold;
 
-    const mtdFee = showMtd && needsMtd ? 40 : 0;
+    const mtdFee = showMtd && needsMtd ? fees.mtdIncomeTax : 0;
 
     const bookkeepingFee =
         bookkeeping === "quarterly"
-            ? 75
+            ? fees.bookkeepingQuarterly
             : bookkeeping === "monthly"
-                ? bookkeepingHours * 30
+                ? bookkeepingHours * fees.bookkeepingPerHour
                 : 0;
 
     const monthlyTotal =
@@ -71,8 +73,8 @@ export default function FeeEstimator({
         bookkeepingFee +
         mtdFee;
 
-    const minimumEstimate = Math.round(monthlyTotal * 0.95);
-    const maximumEstimate = Math.round(monthlyTotal * 1.05);
+    const minimumEstimate = Math.round(monthlyTotal * (1 - fees.rangeMargin));
+    const maximumEstimate = Math.round(monthlyTotal * (1 + fees.rangeMargin));
 
     return (
         <>
@@ -293,8 +295,8 @@ export default function FeeEstimator({
                         </div>
 
                         <p className="mt-3 leading-relaxed text-[var(--muted)]">
-                            Quarterly bookkeeping starts from £75. Monthly bookkeeping is
-                            charged at £30 per hour, based on the hours your business needs.
+                            Quarterly bookkeeping starts from {formatGBP(fees.bookkeepingQuarterly)}. Monthly bookkeeping is
+                            charged at {formatGBP(fees.bookkeepingPerHour)} per hour, based on the hours your business needs.
                         </p>
                     </fieldset>
 
@@ -382,7 +384,7 @@ export default function FeeEstimator({
                             </div>
                             {isVatRegistered && (
                                 <div className="flex justify-between gap-4 border-b border-dashed border-[var(--line)] py-4">
-                                    <dt>VAT returns</dt>
+                                    <dt>VAT returns ({formatGBP(fees.vatPerQuarter)} a quarter)</dt>
                                     <dd className="shrink-0">{formatGBP(vatFee)}</dd>
                                 </div>
                             )}
@@ -405,7 +407,7 @@ export default function FeeEstimator({
                                         {bookkeeping === "quarterly"
                                             ? "Quarterly bookkeeping (from)"
                                             : `Monthly bookkeeping · ${bookkeepingHours} ${bookkeepingHours === 1 ? "hr" : "hrs"
-                                            } @ £30/hr`}
+                                            } @ ${formatGBP(fees.bookkeepingPerHour)}/hr`}
                                     </dt>
 
                                     <dd className="shrink-0">

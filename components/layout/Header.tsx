@@ -66,15 +66,25 @@ export default function Header() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          {headerActions.map((action) => (
-            <Link
-              key={action.label}
-              href={action.href}
-              className={`inline-flex items-center justify-center rounded-[6px] border-2 border-[var(--ink)] px-6 py-2.5 text-sm font-semibold uppercase tracking-widest text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-white ${focusRing}`}
-            >
-              {action.label}
-            </Link>
-          ))}
+          {headerActions.map((action) => {
+            const className = `inline-flex items-center justify-center rounded-[6px] border-2 border-[var(--ink)] px-6 py-2.5 text-sm font-semibold uppercase tracking-widest text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-white ${focusRing}`;
+            return action.external ? (
+              <a
+                key={action.label}
+                href={action.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={className}
+              >
+                {action.label}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              <Link key={action.label} href={action.href} className={className}>
+                {action.label}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Mobile menu toggle */}
@@ -110,7 +120,7 @@ export default function Header() {
             onClick={closeMenu}
             className={`mt-4 inline-flex w-full items-center justify-center rounded-[6px] border-2 border-[var(--ink)] px-4 py-3 text-sm font-semibold uppercase tracking-widest text-[var(--ink)] hover:bg-[var(--accent-soft)] ${focusRing}`}
           >
-            Book a consultation
+            Get a quote
           </Link>
         </nav>
       </div>

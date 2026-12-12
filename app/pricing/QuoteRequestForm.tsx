@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { submitForm } from "@/lib/submit-form";
 
 type QuoteRequestFormProps = {
     children?: ReactNode;
@@ -9,6 +10,27 @@ type QuoteRequestFormProps = {
 export default function QuoteRequestForm({
     children,
 }: QuoteRequestFormProps) {
+    const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+    const [sending, setSending] = useState(false);
+
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        setSending(true);
+        setStatus(null);
+        const result = await submitForm(form);
+        setSending(false);
+        if (result.ok) {
+            form.reset();
+            setStatus({
+                ok: true,
+                text: "Thank you. Your quote request has been sent and we will reply within one working day.",
+            });
+        } else {
+            setStatus({ ok: false, text: result.message });
+        }
+    }
+
     return (
         <section
             id="quote-form"
@@ -23,14 +45,14 @@ export default function QuoteRequestForm({
             </h2>
 
             <form
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    window.alert(
-                        "Online submission is not available yet. No quote request has been sent."
-                    );
-                }}
+                onSubmit={handleSubmit}
                 className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8"
             >
+                <input type="hidden" name="formType" value="quote" />
+                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                    <label htmlFor="quote-website">Leave this field empty</label>
+                    <input id="quote-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                </div>
                 {children}
 
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -138,10 +160,20 @@ export default function QuoteRequestForm({
                 </label>
                 <button
                     type="submit"
-                    className="mt-6 rounded-sm bg-[var(--ink)] px-5 py-3 text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+                    disabled={sending}
+                    className="mt-6 rounded-sm disabled:opacity-60 bg-[var(--ink)] px-5 py-3 text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
                 >
-                    Send my estimate
+                    {sending ? "Sending..." : "Send my estimate"}
                 </button>
+
+                {status && (
+                    <p
+                        role="status"
+                        className={`mt-4 text-sm leading-relaxed ${status.ok ? "text-[var(--ink)]" : "text-red-700"}`}
+                    >
+                        {status.text}
+                    </p>
+                )}
             </form>
         </section>
 

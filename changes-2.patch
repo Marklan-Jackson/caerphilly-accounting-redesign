@@ -1,0 +1,32 @@
+diff --git a/components/WhyChooseUsSection.tsx b/components/WhyChooseUsSection.tsx
+index 462ced6..6476d65 100644
+--- a/components/WhyChooseUsSection.tsx
++++ b/components/WhyChooseUsSection.tsx
+@@ -126,10 +126,6 @@ export default function WhyChooseUsSection() {
+                             </tbody>
+                         </table>
+                     </div>
+-
+-                    <p className="mt-2.5 text-xs leading-5 text-[var(--footer-text)]">
+-                        Verify dates on gov.uk before launch
+-                    </p>
+                 </div>
+             </div>
+         </section>
+diff --git a/lib/image-loader.ts b/lib/image-loader.ts
+index 0785eac..67a003e 100644
+--- a/lib/image-loader.ts
++++ b/lib/image-loader.ts
+@@ -1,7 +1,10 @@
+ // Static hosting has no image optimiser, so images are served as uploaded.
+-// This loader only adds the base path (for example /dev) when one is set.
++// This loader only adds the base path (for example /dev) when one is set,
++// and does not add it twice if the image path already starts with it.
+ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+ 
+ export default function imageLoader({ src }: { src: string }) {
+-  return src.startsWith("/") ? `${basePath}${src}` : src;
++  if (!src.startsWith("/") || !basePath) return src;
++  if (src === basePath || src.startsWith(`${basePath}/`)) return src;
++  return `${basePath}${src}`;
+ }

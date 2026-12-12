@@ -1,14 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import { headerCta } from "@/data/navigation";
+import { fees, vatPerMonth } from "@/data/fees";
 
-const estimateRows = [
-    { label: "Base fee", price: "£60" },
-    { label: "VAT returns", price: "£50" },
-    { label: "Payroll · 4 staff", price: "£32" },
-    { label: "MTD Income Tax", price: "£40" },
-    { label: "Bookkeeping · 4hrs @ £30/hr", price: "£120" },
+// Example for a sole trader with VAT, 4 staff, MTD and 4 bookkeeping hours.
+const exampleStaff = 4;
+const exampleHours = 4;
+const exampleRows = [
+    { label: "Base fee", amount: fees.baseFee["sole-trader"] },
+    { label: "VAT returns", amount: vatPerMonth },
+    { label: `Payroll · ${exampleStaff} staff`, amount: exampleStaff * fees.payrollPerEmployee },
+    { label: "MTD Income Tax", amount: fees.mtdIncomeTax },
+    {
+        label: `Bookkeeping · ${exampleHours}hrs @ £${fees.bookkeepingPerHour}/hr`,
+        amount: exampleHours * fees.bookkeepingPerHour,
+    },
 ];
+const gbp = (amount: number) => `£${Math.round(amount)}`;
+const exampleTotal = exampleRows.reduce((sum, row) => sum + row.amount, 0);
+const estimateRows = exampleRows.map((row) => ({
+    label: row.label,
+    price: gbp(row.amount),
+}));
+const exampleRange = `${gbp(exampleTotal * (1 - fees.rangeMargin))} – ${gbp(exampleTotal * (1 + fees.rangeMargin))}`;
 
 
 export default function Hero() {
@@ -78,7 +92,7 @@ export default function Hero() {
                     </p>
 
                     <p className="mt-3 text-center text-4xl font-semibold text-[var(--accent)]">
-                        £287 – £317
+                        {exampleRange}
                     </p>
 
                     <dl className="mt-6 text-sm">

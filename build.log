@@ -1,0 +1,64 @@
+
+> caerphilly-accounting-redesign@0.1.0 build
+> next build
+
+▲ Next.js 16.3.6 (Turbopack)
+✓ Running next.config.ts took 20ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 330ms
+  Running TypeScript ...
+  Finished TypeScript in 1203ms ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/22) ...
+⨯ useSearchParams() should be wrapped in a suspense boundary at page "/contact". Read more: https://nextjs.org/docs/messages/missing-suspense-with-csr-bailout
+    at Object.X (/home/thatguy/caerphilly-accounting-redesign/.next/server/chunks/ssr/_024h_3p._.js:2:3038)
+    at q (/home/thatguy/caerphilly-accounting-redesign/.next/server/chunks/ssr/_024h_3p._.js:1:19325)
+    at /home/thatguy/caerphilly-accounting-redesign/.next/server/chunks/ssr/app_contact_page_tsx_16aynzt._.js:1:4292
+    at al (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:85944)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:87760)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109623)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at au (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:86296)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:87805)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106280)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109623)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at aS (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:114685)
+    at ap (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:111684)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109897)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:100962)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109623)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109858)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:105898)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109623)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at au (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:86296)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:87805)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109623)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at aS (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:114685)
+    at ap (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:111684)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109897)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:87724)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109623)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at au (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:86296)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:87805)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109623)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:100962)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109623)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at au (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:86296)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:87805)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109623)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at ac (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:100962)
+    at ah (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:109623)
+    at af (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:106940)
+    at au (/home/thatguy/caerphilly-accounting-redesign/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:86296)

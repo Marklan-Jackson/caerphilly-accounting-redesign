@@ -1,4 +1,4 @@
-
+import Link from "next/link";
 export default function CtaBand() {
   const buttonClasses =
     "inline-flex min-h-12 w-full items-center justify-center rounded-[4px] border px-7 py-4 text-center text-sm font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark-teal sm:w-auto";
@@ -17,12 +17,12 @@ export default function CtaBand() {
         </h2>
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <a
+          <Link
             href="/pricing"
             className={`${buttonClasses} border-[#0f8998] bg-[#0f8998] text-white hover:border-[#159eae] hover:bg-[#159eae] active:border-[#0f8998] active:bg-[#0f8998]`}
           >
             Use the fee estimator →
-          </a>
+          </Link>
           <a
             href="tel:07494336569"
             className={`${buttonClasses} border-[#0f8998] bg-white text-black hover:bg-[#d9f1f3]`}

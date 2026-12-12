@@ -1,0 +1,1547 @@
+diff --git a/.env.example b/.env.example
+deleted file mode 100644
+index ba951bf..0000000
+--- a/.env.example
++++ /dev/null
+@@ -1,6 +0,0 @@
+-# Zoom Server-to-Server OAuth app (marketplace.zoom.us). Scopes: meeting:write:meeting:admin, meeting:read:list_meetings:admin
+-ZOOM_ACCOUNT_ID=
+-ZOOM_CLIENT_ID=
+-ZOOM_CLIENT_SECRET=
+-# Email of the Zoom user who hosts the calls
+-ZOOM_HOST_EMAIL=
+diff --git a/.gitignore b/.gitignore
+index 7b8da95..20cb058 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -40,3 +40,6 @@ yarn-error.log*
+ # typescript
+ *.tsbuildinfo
+ next-env.d.ts
++
++# Form mailbox settings on the hosting
++public/form-config.php
+diff --git a/app/api/booking/route.ts b/app/api/booking/route.ts
+deleted file mode 100644
+index c34dafa..0000000
+--- a/app/api/booking/route.ts
++++ /dev/null
+@@ -1,40 +0,0 @@
+-import { NextResponse } from "next/server";
+-import { freeSlots, SLOT_MINUTES } from "@/lib/booking";
+-import { createMeeting } from "@/lib/zoom";
+-
+-export async function POST(request: Request) {
+-  let body: { date?: string; time?: string; name?: string; email?: string };
+-  try {
+-    body = await request.json();
+-  } catch {
+-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+-  }
+-  const date = body.date ?? "";
+-  const time = body.time ?? "";
+-  const name = (body.name ?? "").trim().slice(0, 100);
+-  const email = (body.email ?? "").trim().slice(0, 200);
+-
+-  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+-    return NextResponse.json({ error: "Please enter a name and a valid email." }, { status: 400 });
+-  }
+-  try {
+-    // Re-check at booking time so two people cannot take the same slot.
+-    if (!(await freeSlots(date)).includes(time)) {
+-      return NextResponse.json(
+-        { error: "Sorry, that time was just taken. Please pick another." },
+-        { status: 409 }
+-      );
+-    }
+-    const meeting = await createMeeting({
+-      topic: `Caerphilly Accounting call with ${name}`,
+-      agenda: `Booked via website. Contact: ${name} <${email}>`,
+-      localStart: `${date}T${time}:00`,
+-      duration: SLOT_MINUTES,
+-      inviteeEmail: email,
+-    });
+-    return NextResponse.json({ joinUrl: meeting.join_url });
+-  } catch (e) {
+-    console.error(e);
+-    return NextResponse.json({ error: "Booking failed. Please call us instead." }, { status: 502 });
+-  }
+-}
+diff --git a/app/api/booking/slots/route.ts b/app/api/booking/slots/route.ts
+deleted file mode 100644
+index 68cad3e..0000000
+--- a/app/api/booking/slots/route.ts
++++ /dev/null
+@@ -1,12 +0,0 @@
+-import { NextResponse } from "next/server";
+-import { freeSlots } from "@/lib/booking";
+-
+-export async function GET(request: Request) {
+-  const date = new URL(request.url).searchParams.get("date") ?? "";
+-  try {
+-    return NextResponse.json({ slots: await freeSlots(date) });
+-  } catch (e) {
+-    console.error(e);
+-    return NextResponse.json({ error: "Could not load availability." }, { status: 502 });
+-  }
+-}
+diff --git a/app/contact/page.tsx b/app/contact/page.tsx
+index 59980aa..2a4ea9f 100644
+--- a/app/contact/page.tsx
++++ b/app/contact/page.tsx
+@@ -2,12 +2,21 @@
+ 
+ import { services } from "@/data/services";
+ import Link from "next/link";
+-import BookingScheduler from "@/components/BookingScheduler";
+-import { useState, type FormEvent } from "react";
++import { BOOKING_URL } from "@/data/site";
++import { submitForm } from "@/lib/submit-form";
++import { Suspense, useState, type FormEvent } from "react";
+ import { useSearchParams } from "next/navigation";
+ 
+-
++// useSearchParams needs a Suspense boundary for the static export to build.
+ export default function ContactPage() {
++  return (
++    <Suspense fallback={null}>
++      <ContactContent />
++    </Suspense>
++  );
++}
++
++function ContactContent() {
+   const searchParams = useSearchParams();
+   const isQuoteRequest = searchParams.get("quote") === "true";
+   const businessType = searchParams.get("businessType");
+@@ -24,12 +33,23 @@ export default function ContactPage() {
+           : null;
+ 
+   const [formStatus, setFormStatus] = useState("");
+-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+-    event.preventDefault();
++  const [sending, setSending] = useState(false);
+ 
+-    setFormStatus(
+-      "The form is complete, but online sending is not available yet. Please contact us by phone or email."
+-    );
++  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault();
++    const form = event.currentTarget;
++    setSending(true);
++    setFormStatus("");
++    const result = await submitForm(form);
++    setSending(false);
++    if (result.ok) {
++      form.reset();
++      setFormStatus(
++        "Thank you. Your message has been sent and we will reply within one working day."
++      );
++    } else {
++      setFormStatus(result.message);
++    }
+   }
+ 
+   return (
+@@ -50,8 +70,25 @@ export default function ContactPage() {
+         <div className="mt-10 grid grid-cols-1 gap-10 lg:mt-12 lg:grid-cols-2 lg:gap-14">
+           <form
+             aria-label="Contact form"
++            onSubmit={handleSubmit}
+             className="rounded-2xl border border-gray-300 bg-white p-6 sm:p-8"
+           >
++            <input
++              type="hidden"
++              name="formType"
++              value={isQuoteRequest ? "quote" : "contact"}
++            />
++            {isQuoteRequest && (
++              <>
++                <input type="hidden" name="businessType" value={businessTypeLabel ?? ""} />
++                <input type="hidden" name="monthlyTotal" value={monthlyTotal ?? ""} />
++                <input type="hidden" name="isVatRegistered" value={isVatRegistered ? "Yes" : "No"} />
++              </>
++            )}
++            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
++              <label htmlFor="contact-website">Leave this field empty</label>
++              <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
++            </div>
+             {isQuoteRequest && businessTypeLabel && (
+               <p className="mb-6 rounded-xl border border-[var(--line)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--ink)]">
+                 Business type: <strong>{businessTypeLabel}</strong>
+@@ -233,18 +270,13 @@ export default function ContactPage() {
+               </div>
+             </div>
+ 
+-            <p className="mt-6 text-sm leading-relaxed text-gray-600">
+-              Clicking Send message opens your email app. Form details are
+-              not included automatically. You will need to write and send
+-              your message there.
+-            </p>
+-
+-            <a
+-              href="mailto:info@caerphillyaccounting.co.uk"
+-              className="mt-4 inline-block rounded bg-[var(--ink)] px-7 py-4 text-sm font-semibold uppercase tracking-widest text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c79529]"
++            <button
++              type="submit"
++              disabled={sending}
++              className="mt-6 inline-block rounded bg-[var(--ink)] px-7 py-4 text-sm font-semibold uppercase tracking-widest text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c79529] disabled:opacity-60"
+             >
+-              Send message
+-            </a>
++              {sending ? "Sending..." : "Send message"}
++            </button>
+ 
+             <p
+               role="status"
+@@ -256,13 +288,34 @@ export default function ContactPage() {
+           </form>
+ 
+           
+-<section aria-label="Book a call" className="space-y-8">
++<section aria-label="Other ways to reach us" className="space-y-4">
++  {BOOKING_URL && (
++    <div>
++      <h2 className="text-lg font-semibold text-[var(--ink)]">
++        Book a call
++      </h2>
++      <a
++        href={BOOKING_URL}
++        target="_blank"
++        rel="noopener noreferrer"
++        className="mt-4 inline-block rounded border-2 border-[var(--ink)] px-7 py-4 text-sm font-semibold uppercase tracking-widest text-[var(--ink)] hover:bg-[var(--ink)] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c79529]"
++      >
++        Choose a time
++        <span className="sr-only"> (opens in a new tab)</span>
++      </a>
++    </div>
++  )}
+   <div>
+     <h2 className="text-lg font-semibold text-[var(--ink)]">
+-      Book a call
++      Prefer to call?
+     </h2>
+-
+-    <BookingScheduler />
++    <p className="mt-2 leading-relaxed text-gray-600">
++      Phone{" "}
++      <a href="tel:+447494336569" className="text-[#188795] underline underline-offset-4">
++        +44 7494 336 569
++      </a>
++      . Opening hours are 9:00 to 17:00.
++    </p>
+   </div>
+ </section>
+ 
+diff --git a/app/pricing/FeeEstimator.tsx b/app/pricing/FeeEstimator.tsx
+index 2c293b1..f88726e 100644
+--- a/app/pricing/FeeEstimator.tsx
++++ b/app/pricing/FeeEstimator.tsx
+@@ -3,12 +3,13 @@
+ import { useState } from "react";
+ import type { ReactNode } from "react";
+ import QuoteRequestForm from "./QuoteRequestForm";
++import { fees, vatPerMonth } from "@/data/fees";
+ 
+ 
+ const businessTypes = [
+-    { id: "sole-trader", label: "Sole trader", baseFee: 60 },
+-    { id: "partnership", label: "Partnership", baseFee: 90 },
+-    { id: "limited-company", label: "Limited company", baseFee: 120 },
++    { id: "sole-trader", label: "Sole trader", baseFee: fees.baseFee["sole-trader"] },
++    { id: "partnership", label: "Partnership", baseFee: fees.baseFee.partnership },
++    { id: "limited-company", label: "Limited company", baseFee: fees.baseFee["limited-company"] },
+ ] as const;
+ 
+ type BusinessType = (typeof businessTypes)[number]["id"];
+@@ -49,19 +50,20 @@ export default function FeeEstimator({
+         (business) => business.id === businessType,
+     )!;
+ 
+-    const vatFee = isVatRegistered ? 50 : 0;
+-    const payrollFee = employees * 8;
++    const vatFee = isVatRegistered ? vatPerMonth : 0;
++    const payrollFee = employees * fees.payrollPerEmployee;
+ 
+     const showMtd =
+-        businessType === "sole-trader" && Number(turnover) > 50_000;
++        businessType === "sole-trader" &&
++        Number(turnover) > fees.mtdTurnoverThreshold;
+ 
+-    const mtdFee = showMtd && needsMtd ? 40 : 0;
++    const mtdFee = showMtd && needsMtd ? fees.mtdIncomeTax : 0;
+ 
+     const bookkeepingFee =
+         bookkeeping === "quarterly"
+-            ? 75
++            ? fees.bookkeepingQuarterly
+             : bookkeeping === "monthly"
+-                ? bookkeepingHours * 30
++                ? bookkeepingHours * fees.bookkeepingPerHour
+                 : 0;
+ 
+     const monthlyTotal =
+@@ -71,8 +73,8 @@ export default function FeeEstimator({
+         bookkeepingFee +
+         mtdFee;
+ 
+-    const minimumEstimate = Math.round(monthlyTotal * 0.95);
+-    const maximumEstimate = Math.round(monthlyTotal * 1.05);
++    const minimumEstimate = Math.round(monthlyTotal * (1 - fees.rangeMargin));
++    const maximumEstimate = Math.round(monthlyTotal * (1 + fees.rangeMargin));
+ 
+     return (
+         <>
+@@ -293,8 +295,8 @@ export default function FeeEstimator({
+                         </div>
+ 
+                         <p className="mt-3 leading-relaxed text-[var(--muted)]">
+-                            Quarterly bookkeeping starts from £75. Monthly bookkeeping is
+-                            charged at £30 per hour, based on the hours your business needs.
++                            Quarterly bookkeeping starts from {formatGBP(fees.bookkeepingQuarterly)}. Monthly bookkeeping is
++                            charged at {formatGBP(fees.bookkeepingPerHour)} per hour, based on the hours your business needs.
+                         </p>
+                     </fieldset>
+ 
+@@ -382,7 +384,7 @@ export default function FeeEstimator({
+                             </div>
+                             {isVatRegistered && (
+                                 <div className="flex justify-between gap-4 border-b border-dashed border-[var(--line)] py-4">
+-                                    <dt>VAT returns</dt>
++                                    <dt>VAT returns ({formatGBP(fees.vatPerQuarter)} a quarter)</dt>
+                                     <dd className="shrink-0">{formatGBP(vatFee)}</dd>
+                                 </div>
+                             )}
+@@ -405,7 +407,7 @@ export default function FeeEstimator({
+                                         {bookkeeping === "quarterly"
+                                             ? "Quarterly bookkeeping (from)"
+                                             : `Monthly bookkeeping · ${bookkeepingHours} ${bookkeepingHours === 1 ? "hr" : "hrs"
+-                                            } @ £30/hr`}
++                                            } @ ${formatGBP(fees.bookkeepingPerHour)}/hr`}
+                                     </dt>
+ 
+                                     <dd className="shrink-0">
+diff --git a/app/pricing/QuoteRequestForm.tsx b/app/pricing/QuoteRequestForm.tsx
+index ea74606..99f4e9b 100644
+--- a/app/pricing/QuoteRequestForm.tsx
++++ b/app/pricing/QuoteRequestForm.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+-import type { ReactNode } from "react";
++import { useState, type FormEvent, type ReactNode } from "react";
++import { submitForm } from "@/lib/submit-form";
+ 
+ type QuoteRequestFormProps = {
+     children?: ReactNode;
+@@ -9,6 +10,27 @@ type QuoteRequestFormProps = {
+ export default function QuoteRequestForm({
+     children,
+ }: QuoteRequestFormProps) {
++    const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
++    const [sending, setSending] = useState(false);
++
++    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
++        event.preventDefault();
++        const form = event.currentTarget;
++        setSending(true);
++        setStatus(null);
++        const result = await submitForm(form);
++        setSending(false);
++        if (result.ok) {
++            form.reset();
++            setStatus({
++                ok: true,
++                text: "Thank you. Your quote request has been sent and we will reply within one working day.",
++            });
++        } else {
++            setStatus({ ok: false, text: result.message });
++        }
++    }
++
+     return (
+         <section
+             id="quote-form"
+@@ -23,14 +45,14 @@ export default function QuoteRequestForm({
+             </h2>
+ 
+             <form
+-                onSubmit={(event) => {
+-                    event.preventDefault();
+-                    window.alert(
+-                        "Online submission is not available yet. No quote request has been sent."
+-                    );
+-                }}
++                onSubmit={handleSubmit}
+                 className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8"
+             >
++                <input type="hidden" name="formType" value="quote" />
++                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
++                    <label htmlFor="quote-website">Leave this field empty</label>
++                    <input id="quote-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
++                </div>
+                 {children}
+ 
+                 <div className="grid gap-5 sm:grid-cols-2">
+@@ -138,10 +160,20 @@ export default function QuoteRequestForm({
+                 </label>
+                 <button
+                     type="submit"
+-                    className="mt-6 rounded-sm bg-[var(--ink)] px-5 py-3 text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
++                    disabled={sending}
++                    className="mt-6 rounded-sm disabled:opacity-60 bg-[var(--ink)] px-5 py-3 text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+                 >
+-                    Send my estimate
++                    {sending ? "Sending..." : "Send my estimate"}
+                 </button>
++
++                {status && (
++                    <p
++                        role="status"
++                        className={`mt-4 text-sm leading-relaxed ${status.ok ? "text-[var(--ink)]" : "text-red-700"}`}
++                    >
++                        {status.text}
++                    </p>
++                )}
+             </form>
+         </section>
+ 
+diff --git a/app/services/[slug]/page.tsx b/app/services/[slug]/page.tsx
+index 145362d..690690e 100644
+--- a/app/services/[slug]/page.tsx
++++ b/app/services/[slug]/page.tsx
+@@ -3,6 +3,8 @@ import PlaceholderPage from "@/components/ui/PlaceholderPage";
+ import ServiceDetailPage from "@/components/ServiceDetailPage";
+ import { services } from "@/data/services";
+ 
++export const dynamicParams = false;
++
+ export function generateStaticParams() {
+   return services.map((s) => ({ slug: s.slug }));
+ }
+diff --git a/components/BookingScheduler.tsx b/components/BookingScheduler.tsx
+deleted file mode 100644
+index 5898ade..0000000
+--- a/components/BookingScheduler.tsx
++++ /dev/null
+@@ -1,151 +0,0 @@
+-"use client";
+-
+-import { useEffect, useMemo, useState, type FormEvent } from "react";
+-
+-const focus =
+-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c79529]";
+-
+-function nextWeekdays(count: number): string[] {
+-  const out: string[] = [];
+-  const d = new Date();
+-  while (out.length < count) {
+-    const day = d.getDay();
+-    if (day !== 0 && day !== 6) {
+-      out.push(
+-        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+-      );
+-    }
+-    d.setDate(d.getDate() + 1);
+-  }
+-  return out;
+-}
+-
+-function label(date: string) {
+-  return new Date(`${date}T12:00:00`).toLocaleDateString("en-GB", {
+-    weekday: "short", day: "numeric", month: "short",
+-  });
+-}
+-
+-export default function BookingScheduler() {
+-  const days = useMemo(() => nextWeekdays(10), []);
+-  const [date, setDate] = useState(days[0]);
+-  const [slots, setSlots] = useState<string[] | null>(null);
+-  const [error, setError] = useState("");
+-  const [time, setTime] = useState("");
+-  const [busy, setBusy] = useState(false);
+-  const [joinUrl, setJoinUrl] = useState("");
+-
+-  useEffect(() => {
+-    let cancelled = false;
+-    fetch(`/api/booking/slots?date=${date}`)
+-      .then((r) => r.json())
+-      .then((d) => {
+-        if (cancelled) return;
+-        if (d.error) setError(d.error);
+-        setSlots(d.slots ?? []);
+-      })
+-      .catch(() => {
+-        if (!cancelled) {
+-          setError("Could not load availability.");
+-          setSlots([]);
+-        }
+-      });
+-    return () => { cancelled = true; };
+-  }, [date]);
+-
+-  function pickDate(d: string) {
+-    setDate(d);
+-    setSlots(null);
+-    setTime("");
+-    setError("");
+-  }
+-
+-  async function submit(e: FormEvent<HTMLFormElement>) {
+-    e.preventDefault();
+-    const f = new FormData(e.currentTarget);
+-    setBusy(true);
+-    setError("");
+-    try {
+-      const res = await fetch("/api/booking", {
+-        method: "POST",
+-        headers: { "Content-Type": "application/json" },
+-        body: JSON.stringify({ date, time, name: f.get("name"), email: f.get("email") }),
+-      });
+-      const d = await res.json();
+-      if (!res.ok) throw new Error(d.error);
+-      setJoinUrl(d.joinUrl);
+-    } catch (err) {
+-      setError(err instanceof Error ? err.message : "Booking failed.");
+-    } finally {
+-      setBusy(false);
+-    }
+-  }
+-
+-  if (joinUrl) {
+-    return (
+-      <div role="status" className="mt-3 rounded-2xl border border-gray-300 bg-white p-6">
+-        <p className="font-semibold text-[var(--ink)]">
+-          Booked: {label(date)} at {time} (UK time)
+-        </p>
+-        <p className="mt-2 text-sm text-gray-600">A Zoom invite is on its way to your email.</p>
+-        <a href={joinUrl} target="_blank" rel="noopener noreferrer"
+-          className={`mt-4 inline-block text-[#188795] underline underline-offset-4 ${focus}`}>
+-          Zoom link<span className="sr-only"> (opens in a new tab)</span>
+-        </a>
+-      </div>
+-    );
+-  }
+-
+-  return (
+-    <div className="mt-3 rounded-2xl border border-gray-300 bg-white p-6">
+-      <p className="text-sm text-gray-600">30 minute Zoom call. Times shown in UK time.</p>
+-
+-      <div role="group" aria-label="Choose a day" className="mt-4 flex flex-wrap gap-2">
+-        {days.map((d) => (
+-          <button key={d} type="button" aria-pressed={d === date} onClick={() => pickDate(d)}
+-            className={`rounded border px-3 py-2 text-sm ${focus} ${
+-              d === date ? "border-[var(--ink)] bg-[var(--ink)] text-white" : "border-gray-300 text-[var(--ink)]"
+-            }`}>
+-            {label(d)}
+-          </button>
+-        ))}
+-      </div>
+-
+-      <div role="group" aria-label="Choose a time" className="mt-4 flex flex-wrap gap-2">
+-        {slots === null && <p className="text-sm text-gray-600">Loading times...</p>}
+-        {slots?.length === 0 && !error && (
+-          <p className="text-sm text-gray-600">No times left on this day. Try another.</p>
+-        )}
+-        {slots?.map((t) => (
+-          <button key={t} type="button" aria-pressed={t === time} onClick={() => setTime(t)}
+-            className={`rounded border px-3 py-2 text-sm ${focus} ${
+-              t === time ? "border-[#188795] bg-[var(--accent-soft)] font-semibold text-[var(--ink)]" : "border-gray-300 text-[var(--ink)]"
+-            }`}>
+-            {t}
+-          </button>
+-        ))}
+-      </div>
+-
+-      {time && (
+-        <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
+-          <div>
+-            <label htmlFor="book-name" className="block font-semibold text-[var(--ink)]">Name</label>
+-            <input id="book-name" name="name" required autoComplete="name"
+-              className={`mt-2 w-full rounded-xl border border-gray-300 bg-[var(--paper)] px-4 py-3 text-[var(--ink)] ${focus}`} />
+-          </div>
+-          <div>
+-            <label htmlFor="book-email" className="block font-semibold text-[var(--ink)]">Email</label>
+-            <input id="book-email" name="email" type="email" required autoComplete="email"
+-              className={`mt-2 w-full rounded-xl border border-gray-300 bg-[var(--paper)] px-4 py-3 text-[var(--ink)] ${focus}`} />
+-          </div>
+-          <button type="submit" disabled={busy}
+-            className={`rounded bg-[var(--ink)] px-7 py-4 text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60 sm:col-span-2 sm:justify-self-start ${focus}`}>
+-            {busy ? "Booking..." : `Book ${label(date)} at ${time}`}
+-          </button>
+-        </form>
+-      )}
+-
+-      <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>
+-    </div>
+-  );
+-}
+diff --git a/components/CtaBand.tsx b/components/CtaBand.tsx
+index e3094eb..d9d6d54 100644
+--- a/components/CtaBand.tsx
++++ b/components/CtaBand.tsx
+@@ -1,4 +1,4 @@
+-
++import Link from "next/link";
+ export default function CtaBand() {
+   const buttonClasses =
+     "inline-flex min-h-12 w-full items-center justify-center rounded-[4px] border px-7 py-4 text-center text-sm font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark-teal sm:w-auto";
+@@ -17,12 +17,12 @@ export default function CtaBand() {
+         </h2>
+ 
+         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+-          <a
++          <Link
+             href="/pricing"
+             className={`${buttonClasses} border-[#0f8998] bg-[#0f8998] text-white hover:border-[#159eae] hover:bg-[#159eae] active:border-[#0f8998] active:bg-[#0f8998]`}
+           >
+             Use the fee estimator →
+-          </a>
++          </Link>
+           <a
+             href="tel:07494336569"
+             className={`${buttonClasses} border-[#0f8998] bg-white text-black hover:bg-[#d9f1f3]`}
+diff --git a/components/Hero.tsx b/components/Hero.tsx
+index b9201f8..ce881e1 100644
+--- a/components/Hero.tsx
++++ b/components/Hero.tsx
+@@ -1,14 +1,28 @@
+ import Image from "next/image";
+ import Link from "next/link";
+ import { headerCta } from "@/data/navigation";
++import { fees, vatPerMonth } from "@/data/fees";
+ 
+-const estimateRows = [
+-    { label: "Base fee", price: "£60" },
+-    { label: "VAT returns", price: "£50" },
+-    { label: "Payroll · 4 staff", price: "£32" },
+-    { label: "MTD Income Tax", price: "£40" },
+-    { label: "Bookkeeping · 4hrs @ £30/hr", price: "£120" },
++// Example for a sole trader with VAT, 4 staff, MTD and 4 bookkeeping hours.
++const exampleStaff = 4;
++const exampleHours = 4;
++const exampleRows = [
++    { label: "Base fee", amount: fees.baseFee["sole-trader"] },
++    { label: "VAT returns", amount: vatPerMonth },
++    { label: `Payroll · ${exampleStaff} staff`, amount: exampleStaff * fees.payrollPerEmployee },
++    { label: "MTD Income Tax", amount: fees.mtdIncomeTax },
++    {
++        label: `Bookkeeping · ${exampleHours}hrs @ £${fees.bookkeepingPerHour}/hr`,
++        amount: exampleHours * fees.bookkeepingPerHour,
++    },
+ ];
++const gbp = (amount: number) => `£${Math.round(amount)}`;
++const exampleTotal = exampleRows.reduce((sum, row) => sum + row.amount, 0);
++const estimateRows = exampleRows.map((row) => ({
++    label: row.label,
++    price: gbp(row.amount),
++}));
++const exampleRange = `${gbp(exampleTotal * (1 - fees.rangeMargin))} – ${gbp(exampleTotal * (1 + fees.rangeMargin))}`;
+ 
+ 
+ export default function Hero() {
+@@ -78,7 +92,7 @@ export default function Hero() {
+                     </p>
+ 
+                     <p className="mt-3 text-center text-4xl font-semibold text-[var(--accent)]">
+-                        £287 – £317
++                        {exampleRange}
+                     </p>
+ 
+                     <dl className="mt-6 text-sm">
+diff --git a/components/layout/Header.tsx b/components/layout/Header.tsx
+index 59c0496..0951467 100644
+--- a/components/layout/Header.tsx
++++ b/components/layout/Header.tsx
+@@ -66,15 +66,25 @@ export default function Header() {
+         </nav>
+ 
+         <div className="hidden items-center gap-2 lg:flex">
+-          {headerActions.map((action) => (
+-            <Link
+-              key={action.label}
+-              href={action.href}
+-              className={`inline-flex items-center justify-center rounded-[6px] border-2 border-[var(--ink)] px-6 py-2.5 text-sm font-semibold uppercase tracking-widest text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-white ${focusRing}`}
+-            >
+-              {action.label}
+-            </Link>
+-          ))}
++          {headerActions.map((action) => {
++            const className = `inline-flex items-center justify-center rounded-[6px] border-2 border-[var(--ink)] px-6 py-2.5 text-sm font-semibold uppercase tracking-widest text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-white ${focusRing}`;
++            return action.external ? (
++              <a
++                key={action.label}
++                href={action.href}
++                target="_blank"
++                rel="noopener noreferrer"
++                className={className}
++              >
++                {action.label}
++                <span className="sr-only"> (opens in a new tab)</span>
++              </a>
++            ) : (
++              <Link key={action.label} href={action.href} className={className}>
++                {action.label}
++              </Link>
++            );
++          })}
+         </div>
+ 
+         {/* Mobile menu toggle */}
+@@ -110,7 +120,7 @@ export default function Header() {
+             onClick={closeMenu}
+             className={`mt-4 inline-flex w-full items-center justify-center rounded-[6px] border-2 border-[var(--ink)] px-4 py-3 text-sm font-semibold uppercase tracking-widest text-[var(--ink)] hover:bg-[var(--accent-soft)] ${focusRing}`}
+           >
+-            Book a consultation
++            Get a quote
+           </Link>
+         </nav>
+       </div>
+diff --git a/data/fees.ts b/data/fees.ts
+new file mode 100644
+index 0000000..3be1945
+--- /dev/null
++++ b/data/fees.ts
+@@ -0,0 +1,25 @@
++/**
++ * Every figure the fee estimator uses. Change prices here only.
++ * All amounts are in pounds and, unless stated, are per month.
++ */
++export const fees = {
++  baseFee: {
++    "sole-trader": 60,
++    partnership: 90,
++    "limited-company": 120,
++  },
++  /** VAT returns are charged per quarter and shown per month in the estimate. */
++  vatPerQuarter: 75,
++  payrollPerEmployee: 8,
++  mtdIncomeTax: 40,
++  /** Making Tax Digital option appears for sole traders above this turnover. */
++  mtdTurnoverThreshold: 50_000,
++  /** Bookkeeping hourly rate (from 1 January 2027). */
++  bookkeepingPerHour: 30,
++  /** Quarterly bookkeeping, added to the monthly estimate as before this change. */
++  bookkeepingQuarterly: 75,
++  /** The estimate is shown as a range of this much either side. */
++  rangeMargin: 0.05,
++} as const;
++
++export const vatPerMonth = fees.vatPerQuarter / 3;
+diff --git a/data/navigation.ts b/data/navigation.ts
+index 859b3fe..c8124f0 100644
+--- a/data/navigation.ts
++++ b/data/navigation.ts
+@@ -1,5 +1,6 @@
+ import type { NavItem } from "@/types";
+ import { services } from "./services";
++import { BOOKING_URL } from "./site";
+ 
+ export const navItems: NavItem[] = [
+   { label: "Home", href: "/" },
+@@ -18,7 +19,12 @@ export const headerCta = {
+   href: "/contact",
+ };
+ 
+-export const headerActions = [
++export type HeaderAction = { label: string; href: string; external?: boolean };
++
++/** The Meeting button only appears when BOOKING_URL is set in data/site.ts. */
++export const headerActions: HeaderAction[] = [
+   { label: "Quote", href: "/contact" },
+-  { label: "Meeting", href: "/contact" },
++  ...(BOOKING_URL
++    ? [{ label: "Meeting", href: BOOKING_URL, external: true }]
++    : []),
+ ];
+\ No newline at end of file
+diff --git a/data/site.ts b/data/site.ts
+new file mode 100644
+index 0000000..a0587f2
+--- /dev/null
++++ b/data/site.ts
+@@ -0,0 +1,8 @@
++/**
++ * Link to an online booking page (for example a Zoom Scheduler page).
++ * Leave empty to hide every "Meeting" and "Book a call" button.
++ */
++export const BOOKING_URL = "";
++
++/** Where the forms post to. Uses the base path so it works under /dev too. */
++export const FORM_ENDPOINT = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/send-message.php`;
+diff --git a/lib/booking.ts b/lib/booking.ts
+deleted file mode 100644
+index 692dda8..0000000
+--- a/lib/booking.ts
++++ /dev/null
+@@ -1,69 +0,0 @@
+-import { listUpcomingMeetings } from "@/lib/zoom";
+-
+-export const TZ = "Europe/London";
+-export const SLOT_MINUTES = 30;
+-export const OPEN_HOUR = 9;
+-export const CLOSE_HOUR = 17;
+-export const MIN_NOTICE_MS = 2 * 60 * 60 * 1000;
+-export const MAX_DAYS_AHEAD = 30;
+-
+-function tzOffsetMs(utcMs: number): number {
+-  const p = Object.fromEntries(
+-    new Intl.DateTimeFormat("en-GB", {
+-      timeZone: TZ, hourCycle: "h23",
+-      year: "numeric", month: "2-digit", day: "2-digit",
+-      hour: "2-digit", minute: "2-digit", second: "2-digit",
+-    }).formatToParts(new Date(utcMs)).map((x) => [x.type, x.value])
+-  );
+-  const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+-  return asUtc - Math.floor(utcMs / 1000) * 1000;
+-}
+-
+-/** Convert a London wall-clock time to a UTC timestamp. */
+-export function londonToUtc(date: string, hh: number, mm: number): number {
+-  const [y, m, d] = date.split("-").map(Number);
+-  const guess = Date.UTC(y, m - 1, d, hh, mm);
+-  let t = guess - tzOffsetMs(guess);
+-  t = guess - tzOffsetMs(t);
+-  return t;
+-}
+-
+-export function isValidDate(date: string): boolean {
+-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+-  const [y, m, d] = date.split("-").map(Number);
+-  const dt = new Date(Date.UTC(y, m - 1, d));
+-  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+-}
+-
+-function isWeekday(date: string): boolean {
+-  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+-  return day >= 1 && day <= 5;
+-}
+-
+-export function allTimes(): string[] {
+-  const out: string[] = [];
+-  for (let m = OPEN_HOUR * 60; m + SLOT_MINUTES <= CLOSE_HOUR * 60; m += SLOT_MINUTES) {
+-    out.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
+-  }
+-  return out;
+-}
+-
+-/** Returns the times on `date` that are still free. */
+-export async function freeSlots(date: string): Promise<string[]> {
+-  if (!isValidDate(date) || !isWeekday(date)) return [];
+-  const now = Date.now();
+-  if (londonToUtc(date, 0, 0) > now + MAX_DAYS_AHEAD * 86_400_000) return [];
+-
+-  const busy = (await listUpcomingMeetings()).map((m) => {
+-    const s = Date.parse(m.start_time);
+-    return [s, s + m.duration * 60_000] as const;
+-  });
+-
+-  return allTimes().filter((t) => {
+-    const [hh, mm] = t.split(":").map(Number);
+-    const start = londonToUtc(date, hh, mm);
+-    const end = start + SLOT_MINUTES * 60_000;
+-    if (start < now + MIN_NOTICE_MS) return false;
+-    return !busy.some(([bs, be]) => start < be && end > bs);
+-  });
+-}
+diff --git a/lib/image-loader.ts b/lib/image-loader.ts
+new file mode 100644
+index 0000000..0785eac
+--- /dev/null
++++ b/lib/image-loader.ts
+@@ -0,0 +1,7 @@
++// Static hosting has no image optimiser, so images are served as uploaded.
++// This loader only adds the base path (for example /dev) when one is set.
++const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
++
++export default function imageLoader({ src }: { src: string }) {
++  return src.startsWith("/") ? `${basePath}${src}` : src;
++}
+diff --git a/lib/submit-form.ts b/lib/submit-form.ts
+new file mode 100644
+index 0000000..8acd56b
+--- /dev/null
++++ b/lib/submit-form.ts
+@@ -0,0 +1,21 @@
++import { FORM_ENDPOINT } from "@/data/site";
++
++export type SubmitResult = { ok: true } | { ok: false; message: string };
++
++const FALLBACK =
++  "Your message could not be sent. Please call or email us instead.";
++
++/** Sends a form to the PHP script on the hosting. */
++export async function submitForm(form: HTMLFormElement): Promise<SubmitResult> {
++  const body = new FormData(form);
++  try {
++    const response = await fetch(FORM_ENDPOINT, { method: "POST", body });
++    const data = (await response.json().catch(() => null)) as
++      | { ok?: boolean; error?: string }
++      | null;
++    if (response.ok && data?.ok) return { ok: true };
++    return { ok: false, message: data?.error ?? FALLBACK };
++  } catch {
++    return { ok: false, message: FALLBACK };
++  }
++}
+diff --git a/lib/zoom.ts b/lib/zoom.ts
+deleted file mode 100644
+index 5c9d5df..0000000
+--- a/lib/zoom.ts
++++ /dev/null
+@@ -1,77 +0,0 @@
+-// Zoom Server-to-Server OAuth client. Server only: never import from client components.
+-
+-type Token = { value: string; expiresAt: number };
+-let cached: Token | null = null;
+-
+-function env(name: string): string {
+-  const v = process.env[name];
+-  if (!v) throw new Error(`Missing environment variable ${name}`);
+-  return v;
+-}
+-
+-async function getToken(): Promise<string> {
+-  if (cached && cached.expiresAt > Date.now() + 60_000) return cached.value;
+-  const basic = Buffer.from(
+-    `${env("ZOOM_CLIENT_ID")}:${env("ZOOM_CLIENT_SECRET")}`
+-  ).toString("base64");
+-  const res = await fetch(
+-    `https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${encodeURIComponent(
+-      env("ZOOM_ACCOUNT_ID")
+-    )}`,
+-    { method: "POST", headers: { Authorization: `Basic ${basic}` }, cache: "no-store" }
+-  );
+-  if (!res.ok) throw new Error(`Zoom auth failed (${res.status})`);
+-  const data = await res.json();
+-  cached = { value: data.access_token, expiresAt: Date.now() + data.expires_in * 1000 };
+-  return cached.value;
+-}
+-
+-async function zoom<T>(path: string, init?: RequestInit): Promise<T> {
+-  const token = await getToken();
+-  const res = await fetch(`https://api.zoom.us/v2${path}`, {
+-    ...init,
+-    headers: {
+-      Authorization: `Bearer ${token}`,
+-      "Content-Type": "application/json",
+-      ...init?.headers,
+-    },
+-    cache: "no-store",
+-  });
+-  if (!res.ok) throw new Error(`Zoom API ${path} failed (${res.status})`);
+-  return (await res.json()) as T;
+-}
+-
+-export type ZoomMeeting = { start_time: string; duration: number };
+-
+-export async function listUpcomingMeetings(): Promise<ZoomMeeting[]> {
+-  const host = env("ZOOM_HOST_EMAIL");
+-  const data = await zoom<{ meetings?: ZoomMeeting[] }>(
+-    `/users/${encodeURIComponent(host)}/meetings?type=upcoming&page_size=300`
+-  );
+-  return data.meetings ?? [];
+-}
+-
+-export async function createMeeting(opts: {
+-  topic: string;
+-  agenda: string;
+-  localStart: string; // yyyy-MM-ddTHH:mm:ss in Europe/London
+-  duration: number;
+-  inviteeEmail: string;
+-}): Promise<{ join_url: string; id: number }> {
+-  const host = env("ZOOM_HOST_EMAIL");
+-  return zoom(`/users/${encodeURIComponent(host)}/meetings`, {
+-    method: "POST",
+-    body: JSON.stringify({
+-      topic: opts.topic,
+-      type: 2,
+-      start_time: opts.localStart,
+-      timezone: "Europe/London",
+-      duration: opts.duration,
+-      agenda: opts.agenda,
+-      settings: {
+-        waiting_room: true,
+-        meeting_invitees: [{ email: opts.inviteeEmail }],
+-      },
+-    }),
+-  });
+-}
+diff --git a/next.config.ts b/next.config.ts
+index e9ffa30..be28a8a 100644
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -1,7 +1,19 @@
+ import type { NextConfig } from "next";
+ 
++// For testing on caerphillyaccounting.co.uk/dev, build with:
++//   NEXT_PUBLIC_BASE_PATH=/dev npm run build
++// For the live site, build with no variable set:
++//   npm run build
++const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
++
+ const nextConfig: NextConfig = {
+-  /* config options here */
++  output: "export",
++  trailingSlash: true,
++  basePath,
++  images: {
++    loader: "custom",
++    loaderFile: "./lib/image-loader.ts",
++  },
+ };
+ 
+ export default nextConfig;
+diff --git a/public/form-config.sample.php b/public/form-config.sample.php
+new file mode 100644
+index 0000000..2ef8721
+--- /dev/null
++++ b/public/form-config.sample.php
+@@ -0,0 +1,7 @@
++<?php
++// Copy this file to form-config.php in the same folder on the hosting,
++// then replace the two values below. Do not commit form-config.php.
++return [
++    'to'   => 'REPLACE-WITH-THE-FORMS-MAILBOX',
++    'from' => 'REPLACE-WITH-THE-FORMS-MAILBOX',
++];
+diff --git a/public/send-message.php b/public/send-message.php
+new file mode 100644
+index 0000000..9986af5
+--- /dev/null
++++ b/public/send-message.php
+@@ -0,0 +1,102 @@
++<?php
++// Receives the contact and quote forms and emails them to the forms mailbox.
++// The mailbox address is not stored in this file. It is read from
++// form-config.php, which is created on the hosting from form-config.sample.php.
++
++header('Content-Type: application/json; charset=utf-8');
++
++function reply(int $status, array $body): void {
++    http_response_code($status);
++    echo json_encode($body);
++    exit;
++}
++
++if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
++    reply(405, ['ok' => false, 'error' => 'Method not allowed.']);
++}
++
++// Honeypot: real visitors never fill this in. Pretend it worked.
++if (!empty($_POST['website'])) {
++    reply(200, ['ok' => true]);
++}
++
++$configFile = __DIR__ . '/form-config.php';
++$config = is_file($configFile) ? include $configFile : null;
++if (!is_array($config) || empty($config['to']) || empty($config['from'])
++    || !filter_var($config['to'], FILTER_VALIDATE_EMAIL)
++    || !filter_var($config['from'], FILTER_VALIDATE_EMAIL)) {
++    reply(500, ['ok' => false, 'error' => 'Your message could not be sent. Please call or email us instead.']);
++}
++
++// Strip line breaks so nothing can inject extra email headers.
++function one_line(string $value): string {
++    return trim(preg_replace('/[\r\n]+/', ' ', $value));
++}
++
++function field(string $name, int $max = 2000): string {
++    $value = isset($_POST[$name]) ? (string) $_POST[$name] : '';
++    return mb_substr(trim($value), 0, $max);
++}
++
++$name    = one_line(field('name', 200));
++$email   = one_line(field('email', 200));
++$message = field('message', 5000);
++
++if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
++    reply(400, ['ok' => false, 'error' => 'Please enter your name and a valid email address.']);
++}
++if (empty($_POST['consent'])) {
++    reply(400, ['ok' => false, 'error' => 'Please tick the box to agree to the privacy policy.']);
++}
++
++$formType = field('formType', 20) === 'quote' ? 'Quote request' : 'Contact form';
++
++$labels = [
++    'name'             => 'Name',
++    'businessName'     => 'Business name',
++    'email'            => 'Email',
++    'phone'            => 'Phone',
++    'service'          => 'Service',
++    'businessType'     => 'Business type',
++    'turnover'         => 'Turnover',
++    'isVatRegistered'  => 'VAT registered',
++    'employees'        => 'Employees',
++    'bookkeeping'      => 'Bookkeeping',
++    'bookkeepingHours' => 'Bookkeeping hours a month',
++    'needsMtd'         => 'MTD Income Tax wanted',
++    'monthlyTotal'     => 'Estimate per month (GBP)',
++];
++
++$lines = [$formType, ''];
++foreach ($labels as $key => $label) {
++    $value = one_line(field($key, 300));
++    if ($value !== '') {
++        $lines[] = $label . ': ' . $value;
++    }
++}
++$lines[] = '';
++$lines[] = 'Message:';
++$lines[] = $message !== '' ? $message : '(none)';
++$lines[] = '';
++$lines[] = 'Sent from the website form on ' . date('d/m/Y H:i') . ' (server time).';
++
++$subject = $formType . ' from ' . $name;
++$headers = [
++    'From'         => $config['from'],
++    'Reply-To'     => $email,
++    'Content-Type' => 'text/plain; charset=UTF-8',
++    'X-Mailer'     => 'PHP/' . phpversion(),
++];
++
++$sent = mail(
++    $config['to'],
++    '=?UTF-8?B?' . base64_encode($subject) . '?=',
++    implode("\r\n", $lines),
++    $headers
++);
++
++if (!$sent) {
++    reply(500, ['ok' => false, 'error' => 'Your message could not be sent. Please call or email us instead.']);
++}
++
++reply(200, ['ok' => true]);
+diff --git a/zoom-booking.patch b/zoom-booking.patch
+deleted file mode 100644
+index 6195766..0000000
+--- a/zoom-booking.patch
++++ /dev/null
+@@ -1,426 +0,0 @@
+-diff --git a/.env.example b/.env.example
+-new file mode 100644
+-index 0000000..ba951bf
+---- /dev/null
+-+++ b/.env.example
+-@@ -0,0 +1,6 @@
+-+# Zoom Server-to-Server OAuth app (marketplace.zoom.us). Scopes: meeting:write:meeting:admin, meeting:read:list_meetings:admin
+-+ZOOM_ACCOUNT_ID=
+-+ZOOM_CLIENT_ID=
+-+ZOOM_CLIENT_SECRET=
+-+# Email of the Zoom user who hosts the calls
+-+ZOOM_HOST_EMAIL=
+-diff --git a/.gitignore b/.gitignore
+-index 5ef6a52..7b8da95 100644
+---- a/.gitignore
+-+++ b/.gitignore
+-@@ -32,6 +32,7 @@ yarn-error.log*
+- 
+- # env files (can opt-in for committing if needed)
+- .env*
+-+!.env.example
+- 
+- # vercel
+- .vercel
+-diff --git a/app/api/booking/route.ts b/app/api/booking/route.ts
+-new file mode 100644
+-index 0000000..c34dafa
+---- /dev/null
+-+++ b/app/api/booking/route.ts
+-@@ -0,0 +1,40 @@
+-+import { NextResponse } from "next/server";
+-+import { freeSlots, SLOT_MINUTES } from "@/lib/booking";
+-+import { createMeeting } from "@/lib/zoom";
+-+
+-+export async function POST(request: Request) {
+-+  let body: { date?: string; time?: string; name?: string; email?: string };
+-+  try {
+-+    body = await request.json();
+-+  } catch {
+-+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+-+  }
+-+  const date = body.date ?? "";
+-+  const time = body.time ?? "";
+-+  const name = (body.name ?? "").trim().slice(0, 100);
+-+  const email = (body.email ?? "").trim().slice(0, 200);
+-+
+-+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+-+    return NextResponse.json({ error: "Please enter a name and a valid email." }, { status: 400 });
+-+  }
+-+  try {
+-+    // Re-check at booking time so two people cannot take the same slot.
+-+    if (!(await freeSlots(date)).includes(time)) {
+-+      return NextResponse.json(
+-+        { error: "Sorry, that time was just taken. Please pick another." },
+-+        { status: 409 }
+-+      );
+-+    }
+-+    const meeting = await createMeeting({
+-+      topic: `Caerphilly Accounting call with ${name}`,
+-+      agenda: `Booked via website. Contact: ${name} <${email}>`,
+-+      localStart: `${date}T${time}:00`,
+-+      duration: SLOT_MINUTES,
+-+      inviteeEmail: email,
+-+    });
+-+    return NextResponse.json({ joinUrl: meeting.join_url });
+-+  } catch (e) {
+-+    console.error(e);
+-+    return NextResponse.json({ error: "Booking failed. Please call us instead." }, { status: 502 });
+-+  }
+-+}
+-diff --git a/app/api/booking/slots/route.ts b/app/api/booking/slots/route.ts
+-new file mode 100644
+-index 0000000..68cad3e
+---- /dev/null
+-+++ b/app/api/booking/slots/route.ts
+-@@ -0,0 +1,12 @@
+-+import { NextResponse } from "next/server";
+-+import { freeSlots } from "@/lib/booking";
+-+
+-+export async function GET(request: Request) {
+-+  const date = new URL(request.url).searchParams.get("date") ?? "";
+-+  try {
+-+    return NextResponse.json({ slots: await freeSlots(date) });
+-+  } catch (e) {
+-+    console.error(e);
+-+    return NextResponse.json({ error: "Could not load availability." }, { status: 502 });
+-+  }
+-+}
+-diff --git a/app/contact/page.tsx b/app/contact/page.tsx
+-index c6840c3..238213f 100644
+---- a/app/contact/page.tsx
+-+++ b/app/contact/page.tsx
+-@@ -2,6 +2,7 @@
+- 
+- import { services } from "@/data/services";
+- import Link from "next/link";
+-+import BookingScheduler from "@/components/BookingScheduler";
+- import { useState, type FormEvent } from "react";
+- import { useSearchParams } from "next/navigation";
+- 
+-@@ -325,9 +326,7 @@ export default function ContactPage() {
+-                 Book a call
+-               </h2>
+- 
+--              <p className="mt-3 text-base text-gray-600">
+--                Online booking link coming soon.
+--              </p>
+-+              <BookingScheduler />
+-             </div>
+-           </section>
+-         </div>
+-diff --git a/components/BookingScheduler.tsx b/components/BookingScheduler.tsx
+-new file mode 100644
+-index 0000000..5898ade
+---- /dev/null
+-+++ b/components/BookingScheduler.tsx
+-@@ -0,0 +1,151 @@
+-+"use client";
+-+
+-+import { useEffect, useMemo, useState, type FormEvent } from "react";
+-+
+-+const focus =
+-+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c79529]";
+-+
+-+function nextWeekdays(count: number): string[] {
+-+  const out: string[] = [];
+-+  const d = new Date();
+-+  while (out.length < count) {
+-+    const day = d.getDay();
+-+    if (day !== 0 && day !== 6) {
+-+      out.push(
+-+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+-+      );
+-+    }
+-+    d.setDate(d.getDate() + 1);
+-+  }
+-+  return out;
+-+}
+-+
+-+function label(date: string) {
+-+  return new Date(`${date}T12:00:00`).toLocaleDateString("en-GB", {
+-+    weekday: "short", day: "numeric", month: "short",
+-+  });
+-+}
+-+
+-+export default function BookingScheduler() {
+-+  const days = useMemo(() => nextWeekdays(10), []);
+-+  const [date, setDate] = useState(days[0]);
+-+  const [slots, setSlots] = useState<string[] | null>(null);
+-+  const [error, setError] = useState("");
+-+  const [time, setTime] = useState("");
+-+  const [busy, setBusy] = useState(false);
+-+  const [joinUrl, setJoinUrl] = useState("");
+-+
+-+  useEffect(() => {
+-+    let cancelled = false;
+-+    fetch(`/api/booking/slots?date=${date}`)
+-+      .then((r) => r.json())
+-+      .then((d) => {
+-+        if (cancelled) return;
+-+        if (d.error) setError(d.error);
+-+        setSlots(d.slots ?? []);
+-+      })
+-+      .catch(() => {
+-+        if (!cancelled) {
+-+          setError("Could not load availability.");
+-+          setSlots([]);
+-+        }
+-+      });
+-+    return () => { cancelled = true; };
+-+  }, [date]);
+-+
+-+  function pickDate(d: string) {
+-+    setDate(d);
+-+    setSlots(null);
+-+    setTime("");
+-+    setError("");
+-+  }
+-+
+-+  async function submit(e: FormEvent<HTMLFormElement>) {
+-+    e.preventDefault();
+-+    const f = new FormData(e.currentTarget);
+-+    setBusy(true);
+-+    setError("");
+-+    try {
+-+      const res = await fetch("/api/booking", {
+-+        method: "POST",
+-+        headers: { "Content-Type": "application/json" },
+-+        body: JSON.stringify({ date, time, name: f.get("name"), email: f.get("email") }),
+-+      });
+-+      const d = await res.json();
+-+      if (!res.ok) throw new Error(d.error);
+-+      setJoinUrl(d.joinUrl);
+-+    } catch (err) {
+-+      setError(err instanceof Error ? err.message : "Booking failed.");
+-+    } finally {
+-+      setBusy(false);
+-+    }
+-+  }
+-+
+-+  if (joinUrl) {
+-+    return (
+-+      <div role="status" className="mt-3 rounded-2xl border border-gray-300 bg-white p-6">
+-+        <p className="font-semibold text-[var(--ink)]">
+-+          Booked: {label(date)} at {time} (UK time)
+-+        </p>
+-+        <p className="mt-2 text-sm text-gray-600">A Zoom invite is on its way to your email.</p>
+-+        <a href={joinUrl} target="_blank" rel="noopener noreferrer"
+-+          className={`mt-4 inline-block text-[#188795] underline underline-offset-4 ${focus}`}>
+-+          Zoom link<span className="sr-only"> (opens in a new tab)</span>
+-+        </a>
+-+      </div>
+-+    );
+-+  }
+-+
+-+  return (
+-+    <div className="mt-3 rounded-2xl border border-gray-300 bg-white p-6">
+-+      <p className="text-sm text-gray-600">30 minute Zoom call. Times shown in UK time.</p>
+-+
+-+      <div role="group" aria-label="Choose a day" className="mt-4 flex flex-wrap gap-2">
+-+        {days.map((d) => (
+-+          <button key={d} type="button" aria-pressed={d === date} onClick={() => pickDate(d)}
+-+            className={`rounded border px-3 py-2 text-sm ${focus} ${
+-+              d === date ? "border-[var(--ink)] bg-[var(--ink)] text-white" : "border-gray-300 text-[var(--ink)]"
+-+            }`}>
+-+            {label(d)}
+-+          </button>
+-+        ))}
+-+      </div>
+-+
+-+      <div role="group" aria-label="Choose a time" className="mt-4 flex flex-wrap gap-2">
+-+        {slots === null && <p className="text-sm text-gray-600">Loading times...</p>}
+-+        {slots?.length === 0 && !error && (
+-+          <p className="text-sm text-gray-600">No times left on this day. Try another.</p>
+-+        )}
+-+        {slots?.map((t) => (
+-+          <button key={t} type="button" aria-pressed={t === time} onClick={() => setTime(t)}
+-+            className={`rounded border px-3 py-2 text-sm ${focus} ${
+-+              t === time ? "border-[#188795] bg-[var(--accent-soft)] font-semibold text-[var(--ink)]" : "border-gray-300 text-[var(--ink)]"
+-+            }`}>
+-+            {t}
+-+          </button>
+-+        ))}
+-+      </div>
+-+
+-+      {time && (
+-+        <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
+-+          <div>
+-+            <label htmlFor="book-name" className="block font-semibold text-[var(--ink)]">Name</label>
+-+            <input id="book-name" name="name" required autoComplete="name"
+-+              className={`mt-2 w-full rounded-xl border border-gray-300 bg-[var(--paper)] px-4 py-3 text-[var(--ink)] ${focus}`} />
+-+          </div>
+-+          <div>
+-+            <label htmlFor="book-email" className="block font-semibold text-[var(--ink)]">Email</label>
+-+            <input id="book-email" name="email" type="email" required autoComplete="email"
+-+              className={`mt-2 w-full rounded-xl border border-gray-300 bg-[var(--paper)] px-4 py-3 text-[var(--ink)] ${focus}`} />
+-+          </div>
+-+          <button type="submit" disabled={busy}
+-+            className={`rounded bg-[var(--ink)] px-7 py-4 text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60 sm:col-span-2 sm:justify-self-start ${focus}`}>
+-+            {busy ? "Booking..." : `Book ${label(date)} at ${time}`}
+-+          </button>
+-+        </form>
+-+      )}
+-+
+-+      <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>
+-+    </div>
+-+  );
+-+}
+-diff --git a/lib/booking.ts b/lib/booking.ts
+-new file mode 100644
+-index 0000000..692dda8
+---- /dev/null
+-+++ b/lib/booking.ts
+-@@ -0,0 +1,69 @@
+-+import { listUpcomingMeetings } from "@/lib/zoom";
+-+
+-+export const TZ = "Europe/London";
+-+export const SLOT_MINUTES = 30;
+-+export const OPEN_HOUR = 9;
+-+export const CLOSE_HOUR = 17;
+-+export const MIN_NOTICE_MS = 2 * 60 * 60 * 1000;
+-+export const MAX_DAYS_AHEAD = 30;
+-+
+-+function tzOffsetMs(utcMs: number): number {
+-+  const p = Object.fromEntries(
+-+    new Intl.DateTimeFormat("en-GB", {
+-+      timeZone: TZ, hourCycle: "h23",
+-+      year: "numeric", month: "2-digit", day: "2-digit",
+-+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+-+    }).formatToParts(new Date(utcMs)).map((x) => [x.type, x.value])
+-+  );
+-+  const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+-+  return asUtc - Math.floor(utcMs / 1000) * 1000;
+-+}
+-+
+-+/** Convert a London wall-clock time to a UTC timestamp. */
+-+export function londonToUtc(date: string, hh: number, mm: number): number {
+-+  const [y, m, d] = date.split("-").map(Number);
+-+  const guess = Date.UTC(y, m - 1, d, hh, mm);
+-+  let t = guess - tzOffsetMs(guess);
+-+  t = guess - tzOffsetMs(t);
+-+  return t;
+-+}
+-+
+-+export function isValidDate(date: string): boolean {
+-+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+-+  const [y, m, d] = date.split("-").map(Number);
+-+  const dt = new Date(Date.UTC(y, m - 1, d));
+-+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+-+}
+-+
+-+function isWeekday(date: string): boolean {
+-+  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+-+  return day >= 1 && day <= 5;
+-+}
+-+
+-+export function allTimes(): string[] {
+-+  const out: string[] = [];
+-+  for (let m = OPEN_HOUR * 60; m + SLOT_MINUTES <= CLOSE_HOUR * 60; m += SLOT_MINUTES) {
+-+    out.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
+-+  }
+-+  return out;
+-+}
+-+
+-+/** Returns the times on `date` that are still free. */
+-+export async function freeSlots(date: string): Promise<string[]> {
+-+  if (!isValidDate(date) || !isWeekday(date)) return [];
+-+  const now = Date.now();
+-+  if (londonToUtc(date, 0, 0) > now + MAX_DAYS_AHEAD * 86_400_000) return [];
+-+
+-+  const busy = (await listUpcomingMeetings()).map((m) => {
+-+    const s = Date.parse(m.start_time);
+-+    return [s, s + m.duration * 60_000] as const;
+-+  });
+-+
+-+  return allTimes().filter((t) => {
+-+    const [hh, mm] = t.split(":").map(Number);
+-+    const start = londonToUtc(date, hh, mm);
+-+    const end = start + SLOT_MINUTES * 60_000;
+-+    if (start < now + MIN_NOTICE_MS) return false;
+-+    return !busy.some(([bs, be]) => start < be && end > bs);
+-+  });
+-+}
+-diff --git a/lib/zoom.ts b/lib/zoom.ts
+-new file mode 100644
+-index 0000000..5c9d5df
+---- /dev/null
+-+++ b/lib/zoom.ts
+-@@ -0,0 +1,77 @@
+-+// Zoom Server-to-Server OAuth client. Server only: never import from client components.
+-+
+-+type Token = { value: string; expiresAt: number };
+-+let cached: Token | null = null;
+-+
+-+function env(name: string): string {
+-+  const v = process.env[name];
+-+  if (!v) throw new Error(`Missing environment variable ${name}`);
+-+  return v;
+-+}
+-+
+-+async function getToken(): Promise<string> {
+-+  if (cached && cached.expiresAt > Date.now() + 60_000) return cached.value;
+-+  const basic = Buffer.from(
+-+    `${env("ZOOM_CLIENT_ID")}:${env("ZOOM_CLIENT_SECRET")}`
+-+  ).toString("base64");
+-+  const res = await fetch(
+-+    `https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${encodeURIComponent(
+-+      env("ZOOM_ACCOUNT_ID")
+-+    )}`,
+-+    { method: "POST", headers: { Authorization: `Basic ${basic}` }, cache: "no-store" }
+-+  );
+-+  if (!res.ok) throw new Error(`Zoom auth failed (${res.status})`);
+-+  const data = await res.json();
+-+  cached = { value: data.access_token, expiresAt: Date.now() + data.expires_in * 1000 };
+-+  return cached.value;
+-+}
+-+
+-+async function zoom<T>(path: string, init?: RequestInit): Promise<T> {
+-+  const token = await getToken();
+-+  const res = await fetch(`https://api.zoom.us/v2${path}`, {
+-+    ...init,
+-+    headers: {
+-+      Authorization: `Bearer ${token}`,
+-+      "Content-Type": "application/json",
+-+      ...init?.headers,
+-+    },
+-+    cache: "no-store",
+-+  });
+-+  if (!res.ok) throw new Error(`Zoom API ${path} failed (${res.status})`);
+-+  return (await res.json()) as T;
+-+}
+-+
+-+export type ZoomMeeting = { start_time: string; duration: number };
+-+
+-+export async function listUpcomingMeetings(): Promise<ZoomMeeting[]> {
+-+  const host = env("ZOOM_HOST_EMAIL");
+-+  const data = await zoom<{ meetings?: ZoomMeeting[] }>(
+-+    `/users/${encodeURIComponent(host)}/meetings?type=upcoming&page_size=300`
+-+  );
+-+  return data.meetings ?? [];
+-+}
+-+
+-+export async function createMeeting(opts: {
+-+  topic: string;
+-+  agenda: string;
+-+  localStart: string; // yyyy-MM-ddTHH:mm:ss in Europe/London
+-+  duration: number;
+-+  inviteeEmail: string;
+-+}): Promise<{ join_url: string; id: number }> {
+-+  const host = env("ZOOM_HOST_EMAIL");
+-+  return zoom(`/users/${encodeURIComponent(host)}/meetings`, {
+-+    method: "POST",
+-+    body: JSON.stringify({
+-+      topic: opts.topic,
+-+      type: 2,
+-+      start_time: opts.localStart,
+-+      timezone: "Europe/London",
+-+      duration: opts.duration,
+-+      agenda: opts.agenda,
+-+      settings: {
+-+        waiting_room: true,
+-+        meeting_invitees: [{ email: opts.inviteeEmail }],
+-+      },
+-+    }),
+-+  });
+-+}

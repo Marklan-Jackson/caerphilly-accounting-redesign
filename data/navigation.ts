@@ -1,5 +1,6 @@
 import type { NavItem } from "@/types";
 import { services } from "./services";
+import { BOOKING_URL } from "./site";
 
 export const navItems: NavItem[] = [
   { label: "Home", href: "/" },
@@ -18,7 +19,12 @@ export const headerCta = {
   href: "/contact",
 };
 
-export const headerActions = [
+export type HeaderAction = { label: string; href: string; external?: boolean };
+
+/** The Meeting button only appears when BOOKING_URL is set in data/site.ts. */
+export const headerActions: HeaderAction[] = [
   { label: "Quote", href: "/contact" },
-  { label: "Meeting", href: "/contact" },
+  ...(BOOKING_URL
+    ? [{ label: "Meeting", href: BOOKING_URL, external: true }]
+    : []),
 ];
