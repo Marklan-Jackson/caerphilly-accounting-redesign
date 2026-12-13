@@ -18,17 +18,7 @@ export default async function ServicePage({
   const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
 
-  if (
-    slug === "payroll" ||
-    slug === "corporation-tax" ||
-    slug === "bookkeeping" ||
-    slug === "vat-returns" ||
-    slug === "making-tax-digital" ||
-    slug === "digital-solutions" ||
-    slug === "capital-gains-tax" ||
-    slug === "landlord-self-assessment"
-
-  ) {
+  if (service.detail) {
     return <ServiceDetailPage service={service} />;
   }
 

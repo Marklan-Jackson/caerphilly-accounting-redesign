@@ -164,12 +164,38 @@ export const services: Service[] = [
     slug: "identity-verification",
     title: "Identity Verification",
     headline: "Companies House identity verification",
-    description: "Director and PSC identity checks carried out by an Authorised Corporate Service Provider.",
+    description: "We carry out your identity check as an authorised Companies House agent and provide your Companies House personal code.",
+    detail: {
+      introduction:
+        "Directors and people with significant control of UK companies have to verify their identity with Companies House. We are an Authorised Corporate Service Provider (ACSP number AP021767), so we can carry out the check, verify you and provide you with your personal verification code.",
+      benefits: [
+        "Your identity checked by us as an authorised Companies House agent",
+        "Checks done remotely, from copies of your identity and address documents",
+        "Confirmation sent to Companies House once we are satisfied",
+        "Done at the same time as forming your company, if you are starting one",
+      ],
+      longerDescription:
+        "You send us a form of photographic identity and proof of your address, usually a utility bill, or other documents from the list Companies House accepts. We check them against the standard Companies House sets and tell Companies House once we are satisfied. In most cases you only verify once. After that, your Companies House personal code links your verified identity to each role you hold, and we can help with that step. If you are an existing client, we verify you when we file your confirmation statement. We also file other changes to your company details with Companies House, such as name and address changes and share allocations.",
+      cta: "Contact us to arrange your identity check.",
+    },
   },
   {
     slug: "final-accounts",
     title: "Final Accounts",
     headline: "Year-end accounts for your company",
     description: "Year-end accounts prepared from your records and filed with Companies House.",
+    detail: {
+      introduction:
+        "We prepare your company's year-end accounts from your bookkeeping records and file them with Companies House.",
+      benefits: [
+        "Accounts prepared from your year-end bookkeeping",
+        "Accounts filed with Companies House",
+        "Corporation tax return (CT600) prepared and submitted to HMRC",
+        "Included in the base fee for limited companies",
+      ],
+      longerDescription:
+        "We take your bookkeeping to the year end, prepare the statutory accounts and file them with Companies House. We also prepare and submit your CT600 corporation tax return. We prepare accounts for trading companies, dormant companies, community interest companies and charitable companies. Charity accounts follow the Charities SORP.",
+      cta: "Use the fee estimator, or contact us about your year-end accounts.",
+    },
   },
 ];
