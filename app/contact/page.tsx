@@ -57,7 +57,7 @@ function ContactContent() {
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
         <h1 className="text-4xl font-light leading-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
           {isQuoteRequest
-            ? "Request your fixed quote"
+            ? "Request your quote"
             : "Let's talk about your accounts."}
         </h1>
 

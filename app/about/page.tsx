@@ -3,9 +3,8 @@ import Link from "next/link";
 
 const commitments = [
   "Registered agent with HMRC and Companies House (ACSP)",
-  "Anti-money laundering supervision by HMRC",
-  "Streamlined procedures and meticulous attention to detail",
-  "Modern cloud technology, including FreeAgent",
+  "Supervised by HMRC for anti-money laundering",
+  "Annual agent training completed for Xero and FreeAgent",
 ];
 
 export default function AboutPage() {
@@ -43,15 +42,15 @@ export default function AboutPage() {
             id="about-heading"
             className="mt-3 max-w-4xl text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl"
           >
-            A transparent approach to your accounts.
+            Accounting and bookkeeping for small businesses.
           </h1>
 
           <p className="mt-4 max-w-4xl text-lg leading-8 text-[var(--ink-2)]">
-            Caerphilly Accounting, the trading name of JJBS Bookkeeping
-            Solutions Ltd, provides comprehensive bookkeeping, accounting and
-            professional services for small and medium enterprises,
-            partnerships, trusts and estates, and individuals — including the
-            self-employed, subcontractors and VAT-registered businesses.
+            Caerphilly Accounting is the trading name of JJBS Bookkeeping
+            Solutions Ltd and is run by Marklan Jackson. We provide
+            bookkeeping, accounts, tax returns and payroll for small limited
+            companies, community interest companies, charities, sole traders,
+            partnerships, landlords and subcontractors.
           </p>
         </div>
       </section>
@@ -65,7 +64,7 @@ export default function AboutPage() {
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
             <Image
               src="/about-team.jpg"
-              alt="Members of the Caerphilly Accounting team"
+              alt=""
               fill
               sizes="(min-width: 1280px) 544px, (min-width: 1024px) 50vw, 100vw"
               className="object-cover"
@@ -77,24 +76,19 @@ export default function AboutPage() {
               id="approach-heading"
               className="text-2xl font-semibold leading-tight sm:text-3xl"
             >
-              Straightforward, not mysterious
+              Prices you can check first
             </h2>
 
             <p className="mt-4 text-lg leading-8 text-[var(--ink-2)]">
-              Unlike traditional accounting firms that often cloak their
-              processes in mystery, we take a transparent approach. We believe
-              you should understand what we do and why we do it. Our aim is to
-              simplify the accounting process for you, allowing you to focus
-              on what matters most — running your business.
+              Our fee estimator shows a monthly price before you contact us.
+              Once we have looked at your records, we confirm a fixed fee in a
+              letter of engagement.
             </p>
 
             <p className="mt-4 text-base leading-7 text-[var(--ink-2)]">
-              We understand that managing your own accounts can be
-              overwhelming and time-consuming. That&apos;s where we step in.
-              Whether you require monthly or quarterly accounts
-              administration, our team is here to streamline the process for
-              you, so you can reclaim your time and energy for your core
-              business activities.
+              You can hand over your bookkeeping and tax on a monthly or
+              quarterly basis, or ask us to deal with a single job such as a
+              tax return.
             </p>
           </div>
         </div>
@@ -115,14 +109,16 @@ export default function AboutPage() {
               id="services-heading"
               className="mt-3 text-2xl font-semibold leading-tight sm:text-3xl"
             >
-              A wide range of services, for individuals and limited companies
+              Services for individuals and limited companies
             </h2>
 
             <p className="mt-4 text-lg leading-8 text-[var(--ink-2)]">
-              From bookkeeping and accounts production to Self-Assessments
-              and payroll submissions, we&apos;ve got you covered. Our
-              expertise extends to business plan creation, ensuring a
-              holistic approach to your financial needs.
+              We prepare bookkeeping, year-end accounts (including charity
+              accounts under the Charities SORP), Self Assessment returns,
+              corporation tax returns, VAT returns, payroll and Making Tax
+              Digital submissions. We can also prepare a business plan if you
+              ask for one. The services pages give the details on the main
+              services.
             </p>
           </div>
         </div>
@@ -149,24 +145,17 @@ export default function AboutPage() {
               id="cloud-heading"
               className="text-2xl font-semibold leading-tight sm:text-3xl"
             >
-              Already have an accountant? We fit around you
+              Changing accountant
             </h2>
 
             <p className="mt-4 text-lg leading-8 text-[var(--ink-2)]">
-              If you&apos;re already working with an accountant, fret not —
-              we seamlessly integrate with your existing systems, ensuring a
-              smooth transition. Our partnership with FreeAgent and use of
-              cloud-based accounting software allow you to access your
-              financial data conveniently, anytime, anywhere.
+              If you already have an accountant, we can take over from them. We
+              work in the accounting software you already use, including Xero,
+              FreeAgent, QuickFile, KashFlow and Wave, or we can help you move
+              to one. Cloud software also lets you see your own figures at any
+              time.
             </p>
 
-            <p className="mt-4 text-base leading-7 text-[var(--ink-2)]">
-              Whether your business is well-established or just starting out,
-              efficient accounting is crucial for sustained growth and
-              success. Keeping your books in top shape year-round not only
-              ensures smooth operations but also lays the foundation for
-              informed business decisions.
-            </p>
           </div>
         </div>
       </section>
@@ -179,24 +168,18 @@ export default function AboutPage() {
         <div className="mx-auto max-w-6xl">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-              Our commitment
+              Registrations
             </p>
 
             <h2
               id="commitment-heading"
               className="mt-3 text-2xl font-semibold leading-tight sm:text-3xl"
             >
-              Peace of mind, as your business evolves
+              Registered and supervised
             </h2>
 
             <p className="mt-4 text-lg leading-8 text-[var(--ink-2)]">
-              At Caerphilly Accounting, we&apos;re committed to providing you
-              with peace of mind through our dedicated and high-performance
-              accounting services. As your business evolves, we&apos;ll
-              continue to adapt and provide viable solutions to meet your
-              evolving needs. Give yourself the gift of reliable accounting
-              support — partner with us today and experience the difference
-              firsthand.
+              Our registration numbers are shown at the bottom of every page.
             </p>
           </div>
 
@@ -228,7 +211,7 @@ export default function AboutPage() {
               href="/contact"
               className="btn-primary inline-flex max-w-full items-center justify-center text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
             >
-              Talk to us about your accounts
+              Contact us about your accounts
             </Link>
           </div>
         </div>

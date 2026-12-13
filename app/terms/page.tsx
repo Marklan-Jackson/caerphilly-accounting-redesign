@@ -25,7 +25,7 @@ export default function TermsPage() {
             </h1>
             <p className="mt-3 text-lg">Please read before using this site.</p>
             <p className="mt-2 text-sm text-[var(--muted)]">
-                Reviewed 2026 · [confirm date before publishing]
+                Last updated 12 December 2026
             </p>
 
             <p className="mt-8">
@@ -35,9 +35,8 @@ export default function TermsPage() {
                 <a href="https://www.caerphillyaccounting.co.uk" className={link}>
                     www.caerphillyaccounting.co.uk
                 </a>{" "}
-                (&quot;our site&quot;), whether as a visitor or registered user. By
-                using our site you accept these terms; if you don&apos;t agree to them,
-                please don&apos;t use the site.
+                (&quot;our site&quot;). By using our site you accept these terms. If
+                you do not agree to them, please do not use the site.
             </p>
 
             <h2 className={h2}>Who we are</h2>
@@ -50,70 +49,80 @@ export default function TermsPage() {
 
             <h2 className={h2}>Changes to these terms and to the site</h2>
             <p className={p}>
-                We may revise these terms, or update the site&apos;s content, at any
-                time by amending this page. Content may be out of date at any given
-                time, and we&apos;re under no obligation to update it. We don&apos;t
-                guarantee the site will be available or uninterrupted, and may suspend
-                or withdraw it without notice.
+                We may revise these terms or change the content of the site at any
+                time by updating this page. Content may be out of date, and we are not
+                obliged to update it. We do not guarantee that the site will always be
+                available, and we may suspend or withdraw it without notice.
             </p>
 
             <h2 className={h2}>No reliance on information</h2>
             <p className={p}>
-                Content on this site is provided for general information only and
-                isn&apos;t intended as advice on which you should rely. Please obtain
-                professional advice — for example, through a consultation with us —
-                before acting or refraining from acting on anything you read here.
+                Content on this site is general information. It is not advice for your
+                circumstances, and you should not rely on it as if it were. Tax rules,
+                rates and deadlines change, so please get professional advice before
+                you act on anything you read here.
+            </p>
+
+            <h2 className={h2}>Fee estimates and quotes</h2>
+            <p className={p}>
+                The fee estimator gives an indicative figure only. It is not an offer.
+                Our fee for any work is the one set out in a letter of engagement that
+                we send you and you accept. Sending a form through this site does not
+                make you a client. We act for you only once the letter of engagement is
+                agreed.
             </p>
 
             <h2 className={h2}>Intellectual property</h2>
             <p className={p}>
                 We own or are licensed to use all intellectual property rights in this
                 site and its content. You may view pages, and print or download
-                extracts for your own personal, non-commercial use, but you must not
-                modify anything you&apos;ve printed or downloaded, and our status as the
-                source of the content must always be acknowledged. You must not use
-                content from this site commercially without our permission.
+                extracts for your own personal, non-commercial use. You must not
+                modify anything you have printed or downloaded, and you must always
+                acknowledge us as the source. You must not use content from this site
+                commercially without our permission.
             </p>
 
             <h2 className={h2}>Acceptable use</h2>
             <p className={p}>
                 You must not misuse this site by introducing viruses or other malicious
-                material, or attempt to gain unauthorised access to it or the systems it
+                material, or try to gain unauthorised access to it or the systems it
                 runs on. Doing so may be a criminal offence under the Computer Misuse
-                Act 1990, and we&apos;ll report it to the relevant authorities.
+                Act 1990, and we will report it to the relevant authorities. Please
+                use the contact and quote forms only for genuine enquiries.
             </p>
 
             <h2 className={h2}>Linking to our site</h2>
             <p className={p}>
-                You may link to our homepage in a way that&apos;s fair and doesn&apos;t
-                damage or take unfair advantage of our reputation, but you mustn&apos;t
-                imply an endorsement that doesn&apos;t exist, or frame our site within
+                You may link to our homepage in a way that is fair and does not damage
+                or take unfair advantage of our reputation. You must not suggest that
+                we endorse you when we do not, and you must not frame our site within
                 another website.
             </p>
 
             <h2 className={h2}>Limitation of liability</h2>
             <p className={p}>
                 Nothing here excludes or limits our liability where it would be
-                unlawful to do so — for example, for death or personal injury caused by
-                our negligence, or for fraud. Otherwise, to the extent the law allows,
-                we exclude liability for loss arising from your use of, or inability to
-                use, this site. Our liability to clients for the accounting, tax and
+                unlawful to do so, for example for death or personal injury caused by
+                our negligence, or for fraud. Otherwise, as far as the law allows, we
+                are not liable for loss arising from your use of this site or from
+                being unable to use it. Our liability to clients for the accounting, tax and
                 bookkeeping services we actually provide is instead set out in your
                 letter of engagement.
             </p>
 
             <h2 className={h2}>Third-party links</h2>
             <p className={p}>
-                Where we link to other websites, this is for your information only — we
-                don&apos;t control, and aren&apos;t responsible for, their content.
+                Where we link to other websites, the links are for your information
+                only. We do not control those sites and are not responsible for their
+                content.
             </p>
 
             <h2 className={h2}>Governing law</h2>
             <p className={p}>
                 These terms are governed by the law of England and Wales, and any
                 dispute will be subject to the non-exclusive jurisdiction of the courts
-                of England and Wales (or, where you&apos;re a resident of Scotland or
-                Northern Ireland, you may also bring proceedings there).
+                of England and Wales. If you live in Scotland or Northern Ireland, you
+                may also bring proceedings there.
             </p>
 
             <h2 className={h2}>Contact us</h2>

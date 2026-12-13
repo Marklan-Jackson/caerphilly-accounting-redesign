@@ -3,171 +3,173 @@ import type { Service } from "@/types";
 // One entry per service. The slug becomes the URL: /services/<slug>.
 export const services: Service[] = [
   {
-  slug: "bookkeeping",
-  title: "Bookkeeping",
-  headline: "Accurate Bookkeeping for Commercial Growth",
-  description:
-    "Up-to-date records, reconciliations and organised receipts, so your numbers are always ready.",
-  detail: {
-    introduction:
-      "Reliable financial records give you a clear view of how your business is performing. We take care of the essential day-to-day bookkeeping so your figures are accurate, current and ready to support confident commercial decisions.",
-    benefits: [
-      "Accurate, up-to-date financial records",
-      "Bank and account reconciliations",
-      "Organised invoices and receipts",
-      "Less administration for your team",
-      "Clearer information for commercial decisions",
-    ],
-    longerDescription:
-      "Our bookkeeping service covers the recording and organisation of your transactions, receipt management, invoice processing and bank reconciliations. We keep your records structured and up to date, giving you a dependable financial foundation throughout the year. By outsourcing the administration to us, you can spend less time on paperwork and more time developing your business.",
-    cta: "Talk to us about taking bookkeeping off your to-do list.",
+    slug: "bookkeeping",
+    title: "Bookkeeping",
+    headline: "Bookkeeping kept up to date",
+    description:
+      "Bank reconciliations and records kept in your accounting software.",
+    detail: {
+      introduction:
+        "We record your transactions and keep your books up to date, so your figures are ready when your VAT return or year-end accounts are due.",
+      benefits: [
+        "Transactions recorded in your accounting software",
+        "Bank accounts reconciled",
+        "Invoices and receipts matched to the entries",
+        "Charged by the hour, based on the time your records need",
+      ],
+      longerDescription:
+        "Our bookkeeping covers recording your transactions, reconciling your bank accounts and matching invoices and receipts to the entries. We work in the software you already use, or we can set one up for you. If you are not VAT registered, we also check whether your turnover is approaching the registration threshold and tell you when you should register.",
+      cta: "Use the fee estimator, or contact us to talk about your bookkeeping.",
+    },
   },
-},
   {
-  slug: "vat-returns",
-  title: "VAT Returns",
-  headline: "Maximising Efficiency on VAT Returns",
-  description:
-    "Registration, checked and submitted returns, and practical help with VAT queries.",
-  detail: {
-    introduction:
-      "VAT compliance can become time-consuming and costly when records are incomplete or returns are prepared without sufficient checks. We provide a thorough VAT service designed to make the process straightforward and controlled.",
-    benefits: [
-      "VAT registration and administration",
-      "Accurate preparation and submission",
-      "Pre-submission bookkeeping checks",
-      "Identification of potential VAT recoveries",
-      "Practical support with VAT queries",
-    ],
-    longerDescription:
-      "From VAT registration through to preparing and submitting your returns, we manage the process with care. Before submission, we review your bookkeeping for discrepancies and investigate unusual figures so potential errors can be addressed early. Where your accounting records indicate that VAT may be recoverable, we identify relevant amounts and help protect your cash flow.",
-    cta: "Speak to us about making your VAT returns simpler and more efficient.",
+    slug: "vat-returns",
+    title: "VAT Returns",
+    headline: "VAT returns prepared and submitted",
+    description:
+      "VAT registration, and quarterly returns prepared and filed with HMRC.",
+    detail: {
+      introduction:
+        "We register businesses for VAT and then prepare and submit their VAT returns.",
+      benefits: [
+        "VAT registration",
+        "VAT returns prepared and submitted to HMRC",
+        "Bookkeeping checked before each return is submitted",
+        "VAT reclaimed on larger one-off purchases for flat rate scheme clients",
+      ],
+      longerDescription:
+        "We handle your VAT registration and then prepare and submit your returns each quarter. Before each submission we check your bookkeeping and ask about any figure that looks unusual. If you are on the flat rate scheme, we reclaim the VAT on a single capital purchase costing £2,000 or more including VAT, which the scheme allows as an exception.",
+      cta: "Contact us about your VAT registration or returns.",
+    },
   },
-},
   {
     slug: "payroll",
     title: "Payroll",
-    headline: "Reliable, RTI-Compliant Payroll",
-    description: "PAYE setup, regular pay runs and RTI reporting, handled every month.",
+    headline: "Monthly payroll for your staff",
+    description:
+      "PAYE setup, monthly pay runs, payslips and RTI reporting to HMRC.",
     detail: {
-      introduction: "Your employees expect to be paid accurately and on time, while HMRC expects payroll information to be reported correctly. Our managed payroll service removes the routine administration and gives you confidence that the process is being handled professionally.",
+      introduction:
+        "We set up your PAYE scheme and run your payroll each month, including the reports HMRC requires.",
       benefits: [
-        "PAYE scheme setup and administration",
-        "Regular payroll processing",
-        "RTI-compliant reporting",
-        "Clear information on payments due",
-        "Reduced payroll administration and compliance risk",
+        "PAYE scheme set up",
+        "Monthly pay runs",
+        "Payslips emailed to employees when you give us their email addresses",
+        "Real Time Information reports submitted to HMRC",
       ],
-      longerDescription: "We manage payroll using HMRC-recognised software and provide a service tailored to the size of your workforce. From setting up your PAYE scheme to processing regular pay and communicating amounts due to staff and HMRC, we take care of the detail. Real Time Information (RTI) requirements are incorporated into the process, helping you maintain consistent payroll records and reduce administrative pressure.",
-      cta: "Let us manage your payroll while you focus on your people and your business.",
+      longerDescription:
+        "Each month we email you to ask for changes: new or leaving staff, pay changes, extra payments, deductions and any statutory pay. We then run the payroll, send payslips to the employees whose email addresses you have given us, and submit the Real Time Information report to HMRC.",
+      cta: "Contact us to set up payroll for your business.",
     },
   },
   {
     slug: "corporation-tax",
     title: "Corporation Tax",
-    headline: "Strategic Corporation Tax Planning",
-    description: "CT600 returns with fully tagged iXBRL computations, capital allowances and R&D review.",
+    headline: "Corporation tax returns",
+    description:
+      "CT600 returns with computations and capital allowances, filed alongside your accounts.",
     detail: {
-      introduction: "Effective corporation tax planning is about more than completing a return. It means understanding your company's financial position, identifying relevant reliefs and preparing accurate computations that support compliant tax planning.",
+      introduction:
+        "We prepare your company's corporation tax computation and submit its CT600 return to HMRC.",
       benefits: [
-        "Corporation tax return preparation",
-        "Fully tagged iXBRL computations",
-        "Capital allowance calculations",
-        "Chargeable gains calculations",
-        "Review of relevant R&D tax reliefs",
+        "CT600 return prepared and submitted",
+        "Computations tagged in iXBRL, as HMRC requires",
+        "Capital allowances calculated",
+        "R&D figures from your adviser added to your return",
       ],
-      longerDescription: "We prepare corporation tax computations and fully tagged iXBRL submissions, together with the supplementary forms required for your circumstances. Our work can include the calculation of capital allowances, chargeable gains and eligible Research & Development tax reliefs. We then present the completed return and supporting figures for your review before submission, helping you understand your company's tax position.",
-      cta: "Plan your company's tax position with professional support.",
+      longerDescription:
+        "We calculate your capital allowances, prepare the computation and submit the CT600 with iXBRL-tagged accounts and computations. We send you the figures to review before we submit. If your company carries out research and development, we tell you what must be sent to HMRC before a claim. We do not prepare R&D claims ourselves. A specialist R&D adviser of your choice prepares the figures, and we add them to your CT600 before it is filed.",
+      cta: "Contact us about your company's corporation tax return.",
     },
   },
- {
-  slug: "digital-solutions",
-  title: "Digital Solutions",
-  headline: "Real-Time Commercial Insights",
-  description:
-    "Cloud accounting setup and support, so you can see your numbers all year round.",
-  detail: {
-    introduction:
-      "Cloud accounting can turn your financial information into a practical management tool. Instead of waiting for year-end figures, you can have greater visibility over income, expenditure, cash flow and profitability throughout the year.",
-    benefits: [
-      "Cloud accounting setup and support",
-      "Accessible financial information",
-      "Digital invoicing and expense management",
-      "Improved cash-flow visibility",
-      "More informed, timely decision-making",
-    ],
-    longerDescription:
-      "We help businesses implement and use suitable digital accounting solutions, providing ongoing support as your needs develop. With the right system in place, you can manage invoices, monitor expenses and access current financial information from wherever you work. We focus on making technology useful rather than complicated, helping you use reliable financial data to make faster commercial decisions.",
-    cta: "Move your accounts into the cloud and make your numbers work harder.",
-  },
-},
   {
-  slug: "making-tax-digital",
-  title: "Making Tax Digital",
-  headline: "Future-Proofing Your HMRC Compliance",
-  description:
-    "MTD readiness, software setup and quarterly submissions managed for you.",
-  detail: {
-    introduction:
-      "Making Tax Digital continues to change how businesses and individuals keep records and report information to HMRC. We help you understand the requirements that apply to you and put the right digital processes in place.",
-    benefits: [
-      "MTD readiness and practical guidance",
-      "Digital record-keeping support",
-      "Software transition and setup",
-      "Quarterly submission management",
-      "Ongoing compliance support",
-    ],
-    longerDescription:
-      "We can help transition your records to suitable digital accounting software and establish processes for maintaining accurate records throughout the year. Where quarterly MTD submissions apply, we can manage the reporting timetable and help ensure information is submitted correctly and on time. The result is a more structured approach to digital compliance and fewer last-minute tax administration pressures.",
-    cta: "Get your accounting systems ready for the next stage of digital tax reporting.",
+    slug: "digital-solutions",
+    title: "Digital Solutions",
+    headline: "Cloud accounting software, set up and supported",
+    description:
+      "Setup and support for Xero, FreeAgent and other cloud accounting software.",
+    detail: {
+      introduction:
+        "Cloud accounting software shows your income, expenses and bank balance during the year, so you do not have to wait for year-end figures.",
+      benefits: [
+        "Setup of your accounting software",
+        "Invoicing and expense tracking set up",
+        "Ongoing support when you have questions",
+        "Experience with Xero, FreeAgent, QuickFile, KashFlow and Wave",
+      ],
+      longerDescription:
+        "We work with the software you already use, or help you move to a different one. We have completed the annual agent training for Xero and FreeAgent, and we also work with QuickFile, KashFlow and Wave.",
+      cta: "Contact us about setting up your accounting software.",
+    },
   },
-},
+  {
+    slug: "making-tax-digital",
+    title: "Making Tax Digital",
+    headline: "Making Tax Digital for VAT and Income Tax",
+    description:
+      "Software setup and quarterly submissions for Making Tax Digital.",
+    detail: {
+      introduction:
+        "Making Tax Digital requires digital records and regular submissions to HMRC. We prepare and submit them for VAT and for Income Tax.",
+      benefits: [
+        "Submissions for Making Tax Digital for VAT",
+        "Submissions for Making Tax Digital for Income Tax",
+        "Compatible software set up",
+        "Records kept digitally throughout the year",
+      ],
+      longerDescription:
+        "We set up software that works with Making Tax Digital, keep your records in it and submit your quarterly updates to HMRC. We also explain which requirements apply to you and when.",
+      cta: "Contact us to find out whether Making Tax Digital applies to you.",
+    },
+  },
   {
     slug: "capital-gains-tax",
     title: "Capital Gains Tax",
-    headline: "Protecting Your Asset Disposals",
-    description: "CGT calculated before you sell, with reliefs reviewed and reporting handled.",
+    headline: "Capital Gains Tax calculations and returns",
+    description: "Gains calculated and reported to HMRC after you sell.",
     detail: {
-      introduction: "Selling a business asset, property or investment can create a significant tax liability. Understanding the potential Capital Gains Tax position before a transaction takes place gives you the opportunity to plan properly and consider the reliefs available.",
+      introduction:
+        "If you have sold an asset such as a property, we calculate the gain and report it to HMRC.",
       benefits: [
-        "Pre-disposal CGT calculations",
-        "Review of applicable reliefs and exemptions",
-        "Tax planning before transactions",
-        "Clear explanation of potential liabilities",
-        "Support with reporting and compliance",
+        "Gain calculated from your purchase and sale figures",
+        "HMRC Capital Gains Tax registration if you are not yet registered",
+        "Report submitted to HMRC",
+        "The tax due explained",
       ],
-      longerDescription: "We calculate potential Capital Gains Tax liabilities before disposal and review the relevant facts surrounding the transaction. Where statutory reliefs or exemptions may apply, we consider these as part of the calculation and explain their effect clearly. Our role is to help you understand the tax consequences of a proposed disposal and organise the transaction’s reporting requirements efficiently.",
-      cta: "Before you sell, understand the tax position.",
+      longerDescription:
+        "Most clients come to us after the sale. We calculate the gain from your purchase and sale figures and report it to HMRC. If you are not already registered with HMRC for Capital Gains Tax, we register you first so the report can be submitted. We then explain the amount of tax due.",
+      cta: "Contact us if you have sold an asset and need to report the gain.",
     },
   },
   {
     slug: "landlord-self-assessment",
     title: "Landlord Self-Assessment",
-    headline: "Optimising Your Property Yields",
-    description: "Property income calculations and Self-Assessment returns for landlords.",
+    headline: "Self Assessment for landlords",
+    description:
+      "Rental income and expenses entered from your figures, and your tax return submitted.",
     detail: {
-      introduction: "Property income can involve specific tax rules, allowable expenses and finance-related considerations. Accurate records and careful preparation can make the difference between a straightforward Self-Assessment return and an unnecessary tax headache.",
+      introduction:
+        "Rental income is reported on a Self Assessment tax return. We prepare and submit it for you.",
       benefits: [
-        "Property income calculations",
-        "Landlord Self-Assessment returns",
-        "Review of allowable expenses",
-        "Finance-related tax considerations",
-        "Clear calculation of your tax liability",
+        "Rental income and expenses entered from the figures you give us",
+        "Self Assessment return submitted to HMRC",
+        "Tax due calculated",
       ],
-      longerDescription: "We prepare property income calculations and Self-Assessment returns for landlords, ensuring relevant rental income and allowable expenses are properly recorded. We review costs such as qualifying maintenance expenditure and applicable finance-related reliefs, helping you understand how they affect your taxable position. Our service combines accurate reporting with practical guidance, keeping your property tax affairs organised and compliant.",
-      cta: "Keep your property tax affairs accurate, compliant and efficiently managed.",
+      longerDescription:
+        "You send us your rental income and expenses. We enter them in your Self Assessment return, calculate the tax due and submit the return. We work from the figures you give us.",
+      cta: "Contact us about your landlord tax return.",
     },
   },
   {
     slug: "identity-verification",
     title: "Identity Verification",
-    headline: "Companies House Identity Verification",
+    headline: "Companies House identity verification",
     description: "Director and PSC identity checks carried out by an Authorised Corporate Service Provider.",
   },
   {
     slug: "final-accounts",
     title: "Final Accounts",
-    headline: "Year-End Accounts, Handled Properly",
-    description: "Year-end accounts prepared from your records and filed on time.",
+    headline: "Year-end accounts for your company",
+    description: "Year-end accounts prepared from your records and filed with Companies House.",
   },
 ];

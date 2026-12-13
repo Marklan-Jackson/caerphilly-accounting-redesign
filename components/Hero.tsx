@@ -9,7 +9,7 @@ const exampleHours = 4;
 const exampleRows = [
     { label: "Base fee", amount: fees.baseFee["sole-trader"] },
     { label: "VAT returns", amount: vatPerMonth },
-    { label: `Payroll · ${exampleStaff} staff`, amount: exampleStaff * fees.payrollPerEmployee },
+    { label: `Payroll · ${exampleStaff} staff`, amount: fees.payrollMonthlyBase + exampleStaff * fees.payrollPerEmployee },
     { label: "MTD Income Tax", amount: fees.mtdIncomeTax },
     {
         label: `Bookkeeping · ${exampleHours}hrs @ £${fees.bookkeepingPerHour}/hr`,

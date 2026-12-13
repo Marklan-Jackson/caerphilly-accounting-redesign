@@ -41,7 +41,7 @@ export default function QuoteRequestForm({
                 id="quote-form-heading"
                 className="text-2xl font-normal sm:text-3xl"
             >
-                Request your fixed quote
+                Request your quote
             </h2>
 
             <form

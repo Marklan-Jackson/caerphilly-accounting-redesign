@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import QuoteRequestForm from "./QuoteRequestForm";
-import { fees, vatPerMonth } from "@/data/fees";
+import { baseFeeCovers, fees, vatPerMonth } from "@/data/fees";
 
 
 const businessTypes = [
@@ -51,7 +51,10 @@ export default function FeeEstimator({
     )!;
 
     const vatFee = isVatRegistered ? vatPerMonth : 0;
-    const payrollFee = employees * fees.payrollPerEmployee;
+    const payrollFee =
+        employees > 0
+            ? fees.payrollMonthlyBase + employees * fees.payrollPerEmployee
+            : 0;
 
     const showMtd =
         businessType === "sole-trader" &&
@@ -61,7 +64,7 @@ export default function FeeEstimator({
 
     const bookkeepingFee =
         bookkeeping === "quarterly"
-            ? fees.bookkeepingQuarterly
+            ? fees.bookkeepingQuarterly / 3
             : bookkeeping === "monthly"
                 ? bookkeepingHours * fees.bookkeepingPerHour
                 : 0;
@@ -295,7 +298,7 @@ export default function FeeEstimator({
                         </div>
 
                         <p className="mt-3 leading-relaxed text-[var(--muted)]">
-                            Quarterly bookkeeping starts from {formatGBP(fees.bookkeepingQuarterly)}. Monthly bookkeeping is
+                            Quarterly bookkeeping starts from {formatGBP(fees.bookkeepingQuarterly)} a quarter. Monthly bookkeeping is
                             charged at {formatGBP(fees.bookkeepingPerHour)} per hour, based on the hours your business needs.
                         </p>
                     </fieldset>
@@ -405,7 +408,7 @@ export default function FeeEstimator({
                                 <div className="flex justify-between gap-4 border-b border-dashed border-[var(--line)] py-4">
                                     <dt>
                                         {bookkeeping === "quarterly"
-                                            ? "Quarterly bookkeeping (from)"
+                                            ? `Quarterly bookkeeping (from ${formatGBP(fees.bookkeepingQuarterly)} a quarter)`
                                             : `Monthly bookkeeping · ${bookkeepingHours} ${bookkeepingHours === 1 ? "hr" : "hrs"
                                             } @ ${formatGBP(fees.bookkeepingPerHour)}/hr`}
                                     </dt>
@@ -421,6 +424,11 @@ export default function FeeEstimator({
                             </div>
                         </dl>
 
+                        {baseFeeCovers[businessType] && (
+                            <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">
+                                {baseFeeCovers[businessType]}
+                            </p>
+                        )}
                     </div>
 
 
@@ -429,7 +437,7 @@ export default function FeeEstimator({
                     <a
                         href="#quote-form" className="mt-2 block rounded-sm bg-[var(--ink)] px-4 py-3 text-center text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
                     >
-                        Send me a fixed quote
+                        Request a quote
                     </a>
                     <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">
                         Indicative estimate only. Your fixed fee is confirmed in a
