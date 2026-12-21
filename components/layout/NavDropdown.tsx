@@ -89,14 +89,8 @@ export default function NavDropdown({ item, pathname, variant, onNavigate }: Pro
             : "mt-1 border-l-2 border-[var(--line)] pl-2"
         }
       >
-        <li>
-          <Link
-            href={item.href}
-            onClick={handleLinkClick}
-            className={`block rounded-[6px] px-3 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--accent-soft)] ${focusRing}`}
-          >
-            All {item.label.toLowerCase()}
-          </Link>
+        <li className="px-3 py-2 text-sm font-semibold text-[var(--ink)]">
+          All {item.label.toLowerCase()}
         </li>
         {item.children?.map((child) => (
           <li key={child.href}>

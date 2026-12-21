@@ -3,8 +3,8 @@ import Image from "next/image";
 const sections = [
     {
         id: "dashboard",
-        image: "/cloud-dashboard.png",
-        alt: "Cloud accounting dashboard showing a financial overview",
+        image: "/cloud-overview.png",
+        alt: "Business overview showing cash flow, invoices, banking and profit and loss",
         label: "See it all in one place",
         heading: "Your whole business, at a glance",
         description:
@@ -21,8 +21,8 @@ const sections = [
     },
     {
         id: "projects",
-        image: "/cloud-projects.png",
-        alt: "Balance sheet report in accounting software",
+        image: "/cloud-dashboard.png",
+        alt: "Project screen showing tasks, time and expenses against a job",
         label: "Know your numbers as you work",
         heading: "Track projects, time and expenses",
         description:
@@ -30,8 +30,8 @@ const sections = [
     },
     {
         id: "reports",
-        image: "/cloud-reports.png",
-        alt: "Accounting overview with financial charts on a desktop monitor",
+        image: "/cloud-projects.png",
+        alt: "Balance sheet report in accounting software",
         label: "Reports on demand",
         heading: "Real-time reports, whenever you need them",
         description:
@@ -41,7 +41,7 @@ const sections = [
         id: "tax",
         image: "/cloud-selfassessment.png",
         alt: "Self-Assessment tax overview in accounting software",
-        label: "Tax, kept current",
+        label: "Tax kept current",
         heading: "Your tax position, kept up to date all year",
         description:
             "Because your records are maintained digitally throughout the year, preparing your Self-Assessment or company return becomes a formality rather than a scramble each January.",
