@@ -130,13 +130,13 @@ export default function AboutPage() {
         className="bg-[var(--paper)] px-4 py-14 text-[var(--ink)] sm:px-6 lg:py-20"
       >
         <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2 lg:gap-16">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[var(--line)] bg-white lg:order-2">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-[var(--line)] bg-white lg:order-2">
             <Image
-              src="/cloud-dashboard.png"
-              alt="Cloud accounting dashboard used to share financial data"
+              src="/about-changing-accountant.jpg"
+              alt="Two folders of paperwork on a desk beside a laptop showing an accounting dashboard"
               fill
               sizes="(min-width: 1280px) 544px, (min-width: 1024px) 50vw, 100vw"
-              className="object-contain p-4 sm:p-6"
+              className="object-cover"
             />
           </div>
 
