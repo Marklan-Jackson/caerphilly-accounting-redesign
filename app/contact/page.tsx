@@ -53,7 +53,7 @@ function ContactContent() {
   }
 
   return (
-    <main className="bg-[var(--paper)] py-12 sm:py-16 lg:py-20">
+    <div className="bg-[var(--paper)] py-12 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
         <h1 className="text-4xl font-light leading-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
           {isQuoteRequest
@@ -321,6 +321,6 @@ function ContactContent() {
 
         </div>
       </div>
-    </main>
+    </div>
   );
 }

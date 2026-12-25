@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -6,6 +7,13 @@ const commitments = [
   "Supervised by HMRC for anti-money laundering",
   "Annual agent training completed for Xero and FreeAgent",
 ];
+
+export const metadata: Metadata = {
+  title: "About us",
+  description:
+    "Caerphilly Accounting is the trading name of JJBS Bookkeeping Solutions Ltd. Accountants in Caerphilly providing bookkeeping, accounts, tax returns and payroll for small businesses, charities, landlords and sole traders.",
+  alternates: { canonical: "/about/" },
+};
 
 export default function AboutPage() {
   return (

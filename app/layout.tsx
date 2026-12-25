@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
 import CtaBand from "@/components/CtaBand";
+import { SITE_URL } from "@/data/site";
 import "./globals.css";
 import Footer from "@/components/layout/Footer";
 
@@ -12,8 +13,18 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Caerphilly Accounting",
-  description: "Accounting and business support for individuals and small businesses.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Accountants in Caerphilly | Caerphilly Accounting",
+    template: "%s | Caerphilly Accounting",
+  },
+  description:
+    "Accountants in Caerphilly for small businesses, landlords and individuals. Bookkeeping, VAT, payroll, company accounts, tax returns and Self Assessment.",
+  openGraph: {
+    siteName: "Caerphilly Accounting",
+    locale: "en_GB",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

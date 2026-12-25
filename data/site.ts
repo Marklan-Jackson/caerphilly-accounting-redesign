@@ -6,3 +6,6 @@ export const BOOKING_URL = "";
 
 /** Where the forms post to. Uses the base path so it works under /dev too. */
 export const FORM_ENDPOINT = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/send-message.php`;
+
+/** The address the live site is served from, without a trailing slash. */
+export const SITE_URL = "https://caerphillyaccounting.co.uk";

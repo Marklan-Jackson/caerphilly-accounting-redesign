@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-    title: "Terms of website use | Caerphilly Accounting",
+    title: "Terms of website use",
+    alternates: { canonical: "/terms/" },
     description: "The terms that apply when you use the Caerphilly Accounting website.",
 };
 
@@ -13,7 +14,7 @@ const link = "text-[var(--accent)] underline hover:no-underline";
 
 export default function TermsPage() {
     return (
-        <main className="mx-auto max-w-3xl px-6 py-12 leading-7 text-[var(--ink-2)]">
+        <div className="mx-auto max-w-3xl px-6 py-12 leading-7 text-[var(--ink-2)]">
             <nav aria-label="Breadcrumb" className="text-sm text-[var(--muted)]">
                 <Link href="/" className="hover:underline">Home</Link>
                 <span aria-hidden="true"> / </span>
@@ -133,6 +134,6 @@ export default function TermsPage() {
                 </a>
                 .
             </p>
-        </main>
+        </div>
     );
 }
